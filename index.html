@@ -13,147 +13,167 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ao-theme')||'light'}catch{}</script>
-<link rel="stylesheet" href="style.css?v=scope3">
-<script defer src="app.js?v=scope3"></script>
+<link rel="stylesheet" href="style.css?v=tiling4">
+<script defer src="app.js?v=tiling4"></script>
 </head>
 <body>
-<a class="skip" href="#overview">Skip to overview</a>
+<a class="skip" href="#benchmark">Skip to benchmark</a>
 <header><div class="wrap headrow">
 <a class="brand" href="#top" aria-label="ArchOrchestra home"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#0b121e"/><path d="M12 5V9M18 5V9M24 5V9M12 27v4M18 27v4m6-4v4M5 12h4m-4 6h4m-4 6h4m18-12h4m-4 6h4m-4 6h4" stroke="#a9b7c9" stroke-width="1.8"/><rect x="9" y="9" width="18" height="18" rx="3" stroke="#e6f0ff" stroke-width="1.5"/><path fill="#5c9bff" d="M12 12h5v5h-5zM19 12h5v5h-5zM12 19h5v5h-5z"/><path fill="#ff9c46" d="M19 19h5v5h-5z"/></svg><span>Arch<em>Orchestra</em></span></a>
-<nav id="nav" aria-label="Page navigation"><a href="#overview">Overview</a><a href="#film">Examples</a><a href="#findings">Findings</a><a href="#results">Results</a><a href="#paper">Paper</a></nav>
+<nav id="nav" aria-label="Page navigation"><a href="#benchmark">Benchmark</a><a href="#film">Examples</a><a href="#findings">Findings</a><a href="#results">Results</a><a href="#paper">Paper</a></nav>
 <div class="tools">
 <button id="theme" aria-label="Switch to dark mode" class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg></button>
 <a href="https://github.com/jiayi-19/ArchOrchestra" class="icon" aria-label="GitHub repository" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 <button class="icon menu" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </div></div></header>
 <main>
-<svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true" focusable="false" width="0" height="0">
-<defs>
-<g id="bufferPair"><path d="M14 12V18M7 23V18H21V23" class="edge"/><rect x="1" y="23" width="11" height="9" rx="1.5" class="pe"/><rect x="16" y="23" width="11" height="9" rx="1.5" class="pe"/></g>
-<g id="oneArray"><path class="edge" d="M23 12V19M10 27V19H36V27"/><rect class="store" x="2" y="1" width="42" height="12" rx="2.5"/><rect class="pe" x="1" y="26" width="19" height="11" rx="2.5"/><rect class="pe" x="26" y="26" width="19" height="11" rx="2.5"/></g>
-<g id="twoArrays"><path class="edge" d="M10.5 11V26M35.5 11V26"/><rect class="store" x="1" y="1" width="19" height="12" rx="2.5"/><rect class="store" x="26" y="1" width="19" height="12" rx="2.5"/><rect class="pe" x="1" y="26" width="19" height="11" rx="2.5"/><rect class="pe" x="26" y="26" width="19" height="11" rx="2.5"/></g>
-<g id="paramrow"><rect class="cellbox" width="13" height="11" rx="2"/><rect class="cellbox" x="18" width="13" height="11" rx="2"/><rect class="cellbox" x="36" width="13" height="11" rx="2"/><rect class="cellbox" x="54" width="13" height="11" rx="2"/><rect class="cellbox" x="72" width="13" height="11" rx="2"/></g>
-</defs></svg>
 <section id="top" class="hero">
 <div class="wrap">
 <h1>Arch<span>Orchestra</span></h1>
-<p class="tagline">AI agents use RTL feedback to design new accelerator architectures and tune them for the target workload.</p>
+<p class="tagline">A benchmark and an RTL-guided design framework for AI agents that build hardware accelerators.</p>
 <div class="actions">
+<a class="btn bold" href="#benchmark">Explore benchmark <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
 <a class="btn" href="#paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11l-6-6ZM14 3v6h5M8 13h8m-8 4h6"/></svg> Paper</a>
-<a class="btn bold" href="https://github.com/jiayi-19/ArchOrchestra" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
-<a class="btn" href="#results">Explore results <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+<a class="btn" href="https://github.com/jiayi-19/ArchOrchestra" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
 </div>
-<figure class="scope surface" aria-label="Scope of automation in accelerator design, adapted from Figure 2">
-<figcaption class="sr">A design space exploration (DSE) agent selects parameters within a predefined space. An RTL agent edits logic. ArchOrchestra also changes the architecture, tunes the new design, and uses RTL measurements to guide further changes.</figcaption>
-<div class="scope-key" aria-hidden="true"><div>Design layer</div><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> Architecture</b><b><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M1 13h5V5h8v8h6V5h7M1 23h12v-6h7v6h7"/></svg> RTL</b></div>
-<div class="alone">
+<figure class="scope surface" aria-label="Illustrative example of accelerator design with a single buffer">
+<figcaption class="observation">
+<span class="signal"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M1 12H6V3H14V12H21V3H28V12H33M1 21H11V16H24V21H33"/></svg>RTL feedback</span>
+<span class="problem">With one buffer, loading the next tile stalls the compute array.</span>
+<button class="icon" id="motion" aria-label="Pause diagram animation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+</figcaption>
+<div class="comparison">
+<section class="alternative">
 <h2>Single-task agents</h2>
-<div class="taskbox">
-<svg class="mini" viewBox="0 0 106 70" aria-hidden="true">
- <g class="dse-choice">
- <g transform="translate(4 19)"><use href="#bufferPair"/><rect x="1" y="7" width="26" height="5" rx="1.5" class="store"/></g>
- <g transform="translate(39 19)"><use href="#bufferPair"/><rect x="1" y="3" width="26" height="9" rx="1.5" class="store"/></g>
- <g transform="translate(74 19)"><use href="#bufferPair"/><rect x="1" y="-2" width="26" height="14" rx="1.5" class="store"/></g>
+<div class="changes">
+<div class="choicebox resize">
+<svg viewBox="0 0 140 50" class="glyph" aria-hidden="true">
+ <defs><g id="singleBank">
+  <path class="wire" d="M16 18v8M8 31v-5h16v5"/>
+  <rect x="2" y="31" width="12" height="10" rx="2" class="pe"/>
+  <rect x="18" y="31" width="12" height="10" rx="2" class="pe"/>
+ </g></defs>
+ <g transform="translate(8 4)"><use href="#singleBank"/><rect x="1" y="13" width="30" height="6" rx="2" class="store"/></g>
+ <g transform="translate(54 4)"><use href="#singleBank"/><rect x="1" y="8" width="30" height="11" rx="2" class="store"/></g>
+ <g transform="translate(100 4)"><use href="#singleBank"/><rect x="1" y="2" width="30" height="17" rx="2" class="store"/></g>
+ <rect x="4" y="1" width="40" height="48" rx="6" class="selectbox"/>
+</svg>
+<h3><abbr title="Design space exploration">DSE</abbr> agent</h3>
+<p>Tunes the capacity of a single buffer.</p>
+</div>
+<span class="junction">or</span>
+<div class="choicebox logic">
+<svg viewBox="0 0 140 50" class="glyph" aria-hidden="true">
+ <g class="logicwire"><path d="M4 10H28M4 22H28M4 40H58M42 16H50V30H58M72 35H91V25H105"/>
+ <path class="gate" d="M26 5H34a11 11 0 0 1 0 22H26Z M57 24H65a11 11 0 0 1 0 22H57Z"/></g>
+ <path class="activewire" pathLength="100" d="M4 10H34L50 16V30L71 35H91V25H106"/>
+ <g transform="translate(105 4)"><use href="#singleBank"/><rect x="1" y="8" width="30" height="11" rx="2" class="store"/></g>
+</svg>
+<h3>RTL agent</h3>
+<p>Simplifies the buffer’s read control logic.</p>
+</div>
+</div>
+<div class="schedule">
+<div class="schedulehead"><b>Single buffer</b><span>Load and compute alternate</span></div>
+<div class="timeline" role="img" aria-label="Single buffer. Computation pauses while each new tile loads."><div class="lane"><strong>Load</strong><i class="tile" style="--pos:0" title="Tile 1 · Buffer A">Tile 1</i><i class="tile" style="--pos:2" title="Tile 2 · Buffer A">Tile 2</i><i class="tile" style="--pos:4" title="Tile 3 · Buffer A">Tile 3</i></div><div class="lane"><strong>Compute</strong><i class="tile" style="--pos:1" title="Tile 1 · Buffer A">Tile 1</i><i class="wait" style="--pos:2">Idle</i><i class="tile" style="--pos:3" title="Tile 2 · Buffer A">Tile 2</i><i class="wait" style="--pos:4">Idle</i><i class="tile" style="--pos:5" title="Tile 3 · Buffer A">Tile 3</i></div></div>
+</div>
+</section>
+<section class="together">
+<h2>Arch<span>Orchestra</span></h2>
+<div class="changes">
+<div class="choicebox change">
+<svg viewBox="0 0 148 50" class="glyph" aria-hidden="true">
+ <g transform="translate(6 4)"><use href="#singleBank"/><rect x="1" y="8" width="30" height="11" rx="2" class="store"/></g>
+ <path class="wire" d="M48 24h21m-5-5 5 5-5 5"/>
+ <g transform="translate(80 1)">
+ <path class="wire" d="M14 17v9h36v-9M22 26v10M42 26v10"/>
+ <rect x="0" y="1" width="28" height="17" rx="3" class="store"/>
+ <rect x="36" y="1" width="28" height="17" rx="3" class="store bankb"/>
+ <text x="14" y="14">A</text><text x="50" y="14">B</text>
+ <rect x="12" y="35" width="17" height="12" rx="2" class="pe"/><rect x="35" y="35" width="17" height="12" rx="2" class="pe"/>
+ <path class="use-a" d="M14 19v7h8v8"/><path class="use-b" d="M50 19v7h-8v8"/>
  </g>
- <rect x="1" y="10" width="34" height="48" rx="5" class="selectbox"/>
 </svg>
-<div><h3><abbr title="Design space exploration">DSE</abbr> agent</h3><p>Tunes buffer size within a fixed architecture.</p></div>
+<h3>Discovery</h3>
+<p>Adds a second buffer to load and compute in parallel.</p>
 </div>
-<div class="taskbox">
-<svg class="mini" viewBox="0 0 106 70" aria-hidden="true">
- <g class="codebox"><rect x="7" y="9" width="92" height="52" rx="6"/><path d="M7 21H99"/><path stroke-linecap="round" stroke-width="3" d="M14 15h.2m6 0h.2m6 0h.2"/></g>
- <g stroke-linecap="round" stroke-width="3.5"><path d="M17 30h12m-3 16h11M17 54h12" stroke="var(--teal)"/><path d="M36 30h19m-29 8h19m-2 8h10m-17 8h14" stroke="var(--muted)"/><path d="M62 30h8m-18 8h29m-21 8h15" stroke="var(--accent)" class="code-edits"/></g>
+<span class="junction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></span>
+<div class="choicebox explore">
+<svg viewBox="0 0 144 50" class="glyph space" aria-hidden="true">
+<defs><g id="configs">
+ <rect width="13" height="10" rx="2"/><rect x="17" width="13" height="10" rx="2"/><rect x="34" width="13" height="10" rx="2"/><rect x="51" width="13" height="10" rx="2"/>
+</g></defs>
+<g transform="translate(55 1)"><use href="#configs"/><use href="#configs" y="13"/><use href="#configs" y="26"/>
+<rect class="pick" width="13" height="10" rx="2"/></g>
+<path class="wire" d="M49 35V3l-3 4m3-4 3 4M55 41h65m-4-3 4 3-4 3"/>
+<text x="22" y="14">Buffer</text><text x="22" y="26">size</text><text x="87" y="50">Tile size</text>
 </svg>
-<div><h3>RTL agent</h3><p>Optimizes the logic of an existing design.</p></div>
+<h3>Exploration</h3>
+<p>Tunes tile size and capacity per buffer.</p>
 </div>
 </div>
-<div class="joint">
-<div class="jointhead"><h2>Arch<span>Orchestra</span></h2><button class="icon" id="motion" aria-label="Pause diagram animation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></div>
-<div class="loop">
-<div class="topnodes">
-<div class="node innovation">
-<svg viewBox="0 0 128 50" class="glyph" aria-hidden="true">
- <g transform="translate(2 6)"><use href="#oneArray"/></g>
- <path d="M50 24h21m-5-5 5 5-5 5" class="edge"/>
- <g transform="translate(79 6)">
-  <g class="shared"><use href="#oneArray"/></g>
-  <g class="fork"><use href="#twoArrays"/></g>
- </g>
-</svg>
-<h3>Architectural innovation</h3>
+<div class="schedule">
+<div class="schedulehead"><b>Double buffering</b><span>Load and compute overlap</span></div>
+<div class="timeline" role="img" aria-label="Double buffering. Tile two loads during computation on tile one. Tile three loads during computation on tile two."><div class="lane"><strong>Load</strong><i class="tile" style="--pos:0" title="Tile 1 · Buffer A">Tile 1</i><i class="tile" style="--pos:1" title="Tile 2 · Buffer B">Tile 2</i><i class="tile" style="--pos:2" title="Tile 3 · Buffer A">Tile 3</i></div><div class="lane"><strong>Compute</strong><i class="tile" style="--pos:1" title="Tile 1 · Buffer A">Tile 1</i><i class="tile" style="--pos:2" title="Tile 2 · Buffer B">Tile 2</i><i class="tile" style="--pos:3" title="Tile 3 · Buffer A">Tile 3</i></div></div>
 </div>
-<div class="node tuning">
-<svg viewBox="0 0 110 50" class="glyph" aria-hidden="true">
-<g transform="translate(11 4)">
- <use href="#paramrow"/><use href="#paramrow" y="15"/><use href="#paramrow" y="30"/>
- <rect class="pick" x="0" y="0" width="13" height="11" rx="2"/>
-</g>
-</svg>
-<h3>Parameter tuning</h3>
+</section>
 </div>
-</div>
-<div class="loopsignals"><span>RTL feedback</span><span>Build RTL</span></div>
-<div class="node refine">
-<svg class="wave" viewBox="0 0 108 54" aria-hidden="true">
- <g class="wavegrid"><path d="M1 4H107M1 19H107M1 34H107M1 49H107M9 0V54M31 0V54M53 0V54M75 0V54M97 0V54"/></g>
- <path class="waveform" d="M1 14H10V4H21V14H32V4H43V14H54V4H65V14H76V4H87V14H98V4H107M1 31H20V21H54V31H77V21H107M1 48H31V38H66V48H107"/>
- <path class="wavehead" d="M0 1V53"/>
-</svg>
-<div><h3>RTL refinement</h3><p>Simulation &amp; synthesis</p></div>
-<div class="measures"><span>Stall cycles</span><span>PE utilization</span><span>Area</span></div>
-</div>
-<svg class="returnpath left" preserveAspectRatio="none" viewBox="0 0 40 100" aria-hidden="true"><path class="wire" d="M40 98H13Q4 98 4 91V9Q4 2 13 2H35"/><path class="pulse" pathLength="100" d="M40 98H13Q4 98 4 91V9Q4 2 13 2H35"/></svg>
-<svg class="returnpath right" preserveAspectRatio="none" viewBox="0 0 40 100" aria-hidden="true"><path class="wire" d="M40 98H13Q4 98 4 91V9Q4 2 13 2H35"/><path class="pulse" pathLength="100" d="M40 98H13Q4 98 4 91V9Q4 2 13 2H35"/></svg>
-</div>
+<div class="scopefoot">
+<span>Illustrative RTL schedules</span>
+<span class="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>ArchOrchestra rewrites the buffer controller and checks for stalls in RTL simulation.</span>
 </div>
 </figure>
-<div class="stats">
-<div><strong>19</strong><b>accelerator design tasks</b></div>
-<div><strong>4</strong><b>design tracks</b></div>
-<div><strong>8</strong><b>specialized roles</b></div>
-<div><strong>2</strong><b>underlying models</b></div>
-</div>
 </div></section>
 <section id="overview" class="block">
 <div class="wrap">
-<p class="label">Research questions</p>
-<h2>How well can AI agents design accelerators?</h2>
-<div class="research">
 <article id="benchmark">
-<h3><span>Q1</span> How do we evaluate an agent’s designs?</h3>
-<figure class="evidence attribution">
-<figcaption>Eyeriss v2 · Claude Opus 5.5</figcaption>
-<div class="metriclabels"><span>Agent</span><span>ADP score</span><span>Structural share</span></div>
-<div class="metricpair"><b>ArchOrchestra</b><span>83.9%</span><span>50%</span><i style="--amount:50%"></i></div>
-<div class="metricpair"><b>Claude Code</b><span>83.0%</span><span>99%</span><i style="--amount:99%"></i></div>
-</figure>
-<p>The benchmark measures area-delay product (ADP) under identical constraints and traces each gain to its source. On Eyeriss v2, structural changes account for half of ArchOrchestra’s gain and nearly all of Claude Code’s.</p>
-<a class="textlink" href="#film" data-chapter="0">See how scoring works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
-</article>
-<article id="flow">
-<h3><span>Q2</span> How can agents improve an architecture?</h3>
-<figure class="evidence buffering">
-<figcaption>How double buffering hides latency</figcaption>
-<div class="schedule" role="img" aria-label="Illustrative schedule. With two buffers, the second load overlaps with computation on the first tile.">
-<span>Single buffer</span>
-<div class="serial"><b>Load 1</b><b>Run 1</b><b>Load 2</b><b>Run 2</b></div>
-<span>Double buffer</span>
-<div class="overlap"><b>Load 1</b><b>Run 1</b><b>Load 2</b><b>Run 2</b></div>
+<div class="bench-intro">
+<p class="label">Q1 <span>/</span> The ArchOrchestra benchmark</p>
+<h2>How do we benchmark design agents fairly?</h2>
+<p>Each agent starts with the same accelerator RTL, workload, constraints, and evaluation budget. An independent evaluator checks for lost functionality and invalid parameters to guard against reward hacking.</p>
+<p>The benchmark measures area-delay product (ADP) on held-out inputs and traces gains to changes in structure, configuration, or RTL implementation.</p>
+<div class="bench-links"><a class="textlink" href="#results">Compare agents by task <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a class="textlink" href="#film" data-chapter="0">See the correctness checks <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
 </div>
+<figure class="evidence attribution">
+<figcaption><b>Eyeriss v2</b><span>Claude Opus 5.5</span></figcaption>
+<div class="legend"><span>ArchOrchestra</span><span>Claude Code</span></div>
+<div class="pair">
+<h3>ADP score</h3>
+<div><i style="--amount:83.9%"></i><b><span class="sr">ArchOrchestra </span>83.9%</b></div>
+<div><i style="--amount:83%"></i><b><span class="sr">Claude Code </span>83.0%</b></div>
+</div>
+<div class="pair">
+<h3>Share of gain from structural changes</h3>
+<div><i style="--amount:50%"></i><b><span class="sr">ArchOrchestra </span>50%</b></div>
+<div><i style="--amount:99%"></i><b><span class="sr">Claude Code </span>99%</b></div>
+</div>
+<p>The agents scored within one percentage point of each other. Structural changes explain half of ArchOrchestra’s gain and nearly all of Claude Code’s.</p>
 </figure>
-<p>When RTL measurements reveal memory stalls, Discovery can introduce a second buffer to load the next tile while computing on the current one. Exploration then tunes tile sizes and buffer capacities for the new structure.</p>
-<a class="textlink" href="#film" data-chapter="1">Explore the EIE redesign <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+</article>
+<div class="research">
+<article id="flow">
+<p class="label">Q2 <span>/</span> RTL-guided accelerator design</p>
+<h2>How can agents improve an architecture?</h2>
+<figure class="evidence decode">
+<figcaption><b>EIE decoder</b><span>Cycles to reach the next weight</span></figcaption>
+<div class="readrow"><span>Original</span><b>Pad 1</b><b>Pad 2</b><b>Weight</b></div>
+<div class="readrow"><span>DE Loop 1</span><b>Both pads</b><b>Weight</b></div>
+<div class="readrow"><span>DE Loop 2</span><b>Pads + weight</b></div>
+</figure>
+<p>In EIE, the multiplier sat idle while the decoder read padding bytes. Over two iterations of the Discovery–Exploration (DE) loop, the agents widened the decoder so it could read two padding bytes and the next weight in one cycle.</p>
+<a class="textlink" href="#film" data-chapter="1">Step through the EIE redesign <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
 </article>
 <article id="rai">
-<h3><span>Q3</span> Can agents improve their own design process?</h3>
+<p class="label">Q3 <span>/</span> Recursive agent improvement</p>
+<h2>Can agents improve their own design process?</h2>
 <figure class="evidence revision">
-<figcaption>Recursive agent improvement · Round 1</figcaption>
+<figcaption><b>Workflow revision</b><span>Round 1</span></figcaption>
 <span>Initial workflow</span>
 <div class="stages"><b>Opening</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg><b>DE loop</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg><b>Submit</b></div>
 <span>Revised workflow</span>
 <div class="stages"><b>Opening</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg><b>DE loop</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg><b class="newstage">Closing</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg><b>Submit</b></div>
 </figure>
-<p>Design records showed that the Discovery–Exploration (DE) loop left some RTL inefficiencies unresolved. The flow improver added a closing refinement stage and tested the revised workflow on the same six tasks.</p>
+<p>Design records showed that the DE loop left some RTL inefficiencies unresolved. The flow improver added a closing refinement stage, then compared the two workflows on the same six benchmark tasks.</p>
 <a class="textlink" href="#film" data-chapter="5">Compare the workflows <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
 </article>
 </div>

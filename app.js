@@ -57,6 +57,10 @@ const illustrations = new IntersectionObserver(entries => {
 }, {threshold:0.46});
 all('.evidence').forEach(e => illustrations.observe(e));
 
+new IntersectionObserver(([entry]) => {
+  root.classList.toggle('away', !entry.isIntersecting);
+}, {rootMargin:'-61px 0px 0px'}).observe($('.scope'));
+
 const trace = [
   {bytes:['P₁','P₂','W'], end:[19,35,36], note:'The original decoder reads one byte per cycle. It issues the multiply-accumulate (MAC) in cycle 3.'},
   {bytes:['P₁ + P₂','W'], end:[35,36], note:'DE Loop 1 fuses two padding bytes. The weight still needs a second cycle.'},
