@@ -2,995 +2,254 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="canonical" href="https://jiayi-19.github.io/ArchOrchestra/">
-<meta property="og:url" content="https://jiayi-19.github.io/ArchOrchestra/">
-<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArchOrchestra — Benchmarking and Orchestrating Agentic Accelerator Design</title>
+<meta name="description" content="How well can AI agents design accelerators? Explore ArchOrchestra’s RTL benchmark, design workflow, and results across 19 published accelerators.">
 <meta property="og:title" content="ArchOrchestra">
 <meta property="og:description" content="Benchmarking and Orchestrating Agentic Accelerator Design">
-<title>ArchOrchestra</title>
-<meta name="description" content="ArchOrchestra Bench turns 19 published accelerators into RTL design tasks. ArchOrchestra organizes specialized agents into a design flow that finds better structures, tunes them, and improves itself.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-<style>
-/* Layout: a light chip floorplan. White page, one cool-grey board behind every diagram, block diagrams
-   drawn in HTML with hairlines, mono labels like a datasheet. Cobalt marks ArchOrchestra and editable regions;
-   orange, teal and slate mark structure, configuration and implementation everywhere. Light only by choice. */
-:root{
-  color-scheme: light;
-  --page:#ffffff; --paper:#f5f7fa; --tile:#eceff4; --line:#e3e7ed; --line2:#cfd5de;
-  --ink:#0b0f17; --ink2:#4a5361; --ink3:#868f9d;
-  --accent:#2b4fd6; --accent-2:#5b7cf0; --accent-soft:#eef2ff; --accent-line:#c7d3fb;
-  --struct:#ef8a2b; --config:#13a08a; --impl:#8995aa; --bad:#e0484d;
-  --sans:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{background:var(--page);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--page)}
-img,svg,canvas{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1140px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.sec{padding-block:clamp(72px,10vw,124px)}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px}
-.eyebrow::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent)}
-h1,h2,h3{font-family:var(--sans);text-wrap:balance}
-.h2{font-size:clamp(32px,4.3vw,50px);line-height:1.05;letter-spacing:-.032em;font-weight:600}
-.lede{font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:var(--ink2);max-width:62ch}
-.head{display:grid;gap:18px;margin-bottom:clamp(36px,5vw,56px)}
-
-/* nav */
-.nav{position:fixed;z-index:50;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
-  width:min(1100px,calc(100% - 24px));display:flex;align-items:center;gap:20px;padding:8px 8px 8px 18px;
-  background:rgba(255,255,255,.8);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
-  border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px -18px rgba(15,30,70,.35)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
-.brand svg{width:20px;height:20px}
-.nav .links{display:flex;gap:4px;margin-left:auto}
-.nav .links a{font-size:14px;color:var(--ink2);padding:6px 12px;border-radius:999px}
-.nav .links a:hover{color:var(--ink);background:var(--paper)}
-.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
-.btn svg{width:16px;height:16px;flex:none}
-.btn-dark{background:var(--ink);color:#fff}
-.btn-dark:hover{background:#262c38}
-.btn-line{background:var(--page);border:1px solid var(--line2);color:var(--ink)}
-.btn-line:hover{border-color:var(--ink3)}
-.btn .soon{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16);letter-spacing:.04em}
-.nav .btn{height:36px;padding:0 14px;font-size:14px}
-@media (max-width:760px){.nav .links{display:none}.nav .btn{margin-left:auto}}
-
-/* hero */
-.hero{position:relative;padding-top:calc(150px + env(safe-area-inset-top,0px));padding-bottom:clamp(56px,7vw,88px)}
-.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line2) 1px,transparent 1.2px);background-size:24px 24px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 70% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 70% 30%,#000 10%,transparent 75%);opacity:.7;pointer-events:none}
-.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(32px,5vw,72px);align-items:center}
-.pill{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;color:var(--ink2);padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--page)}
-.pill i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.hero h1{font-size:clamp(42px,5.7vw,74px);line-height:1;letter-spacing:-.04em;font-weight:600;margin-top:22px}
-.hero h1 span{color:var(--accent)}
-.hero .lede{margin-top:24px;font-size:clamp(17px,1.55vw,19.5px)}
-.hero .lede strong{color:var(--ink);font-weight:600}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
-.die{background:var(--page);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 0 var(--line),0 40px 80px -40px rgba(20,45,120,.28);overflow:hidden}
-.die canvas{width:100%;aspect-ratio:5/3.9}
-.die-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-top:1px solid var(--line);background:var(--paper)}
-.die-foot .t{font-size:13.5px;color:var(--ink2);line-height:1.4}
-.die-foot .t b{color:var(--ink);font-weight:600}
-.dots{display:flex;gap:6px;flex:none}
-.dots button{width:8px;height:8px;border-radius:50%;background:var(--line2);padding:0;transition:width .2s}
-.dots button[aria-pressed="true"]{background:var(--accent);width:20px;border-radius:5px}
-
-/* three contributions */
-.contrib{padding-bottom:clamp(64px,9vw,112px)}
-.contrib-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.contrib-h p{font-size:14.5px;color:var(--ink3)}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.pillar{display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--page);transition:border-color .15s,box-shadow .15s,transform .15s}
-.pillar:hover{border-color:var(--accent-line);box-shadow:0 18px 40px -26px rgba(20,45,120,.4);transform:translateY(-2px)}
-@media (prefers-reduced-motion:reduce){.pillar:hover{transform:none}}
-.ph{display:flex;align-items:center;gap:10px}
-.no{width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;font-family:var(--mono);font-size:12.5px;font-weight:500;display:grid;place-items:center;flex:none}
-.ph .k{color:var(--accent)}
-.viz{height:84px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
-.pillar h3{font-size:21px;font-weight:600;letter-spacing:-.022em;line-height:1.2}
-.pillar p{font-size:14.5px;line-height:1.55;color:var(--ink2)}
-.metric{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:4px}
-.metric b{font-size:36px;line-height:1.05;letter-spacing:-.035em;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
-.metric b small{font-size:15px;color:var(--ink3);font-weight:500;letter-spacing:0;margin-left:8px}
-.metric span{font-size:13.5px;color:var(--ink2);line-height:1.45}
-.more{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink)}
-.more svg{width:14px;height:14px;transition:transform .15s}
-.pillar:hover .more{color:var(--accent)}
-.pillar:hover .more svg{transform:translateX(3px)}
-.ck5{display:flex;align-items:center}
-.ck5 i{width:24px;height:24px;border-radius:50%;background:var(--page);border:1.5px solid var(--config);color:var(--config);display:grid;place-items:center}
-.ck5 i svg{width:13px;height:13px}
-.ck5 em{width:12px;height:1.5px;background:var(--line2)}
-.viz .to{width:16px;height:16px;color:var(--ink3);flex:none}
-.adp{font-family:var(--mono);font-size:12px;color:#fff;background:var(--ink);padding:5px 10px;border-radius:8px}
-.viz .chip{font-size:13px;padding:5px 12px}
-.viz .swap{width:26px;height:26px;color:var(--ink3);flex:none}
-.bars4{display:flex;align-items:flex-end;gap:8px;height:56px}
-.bars4 i{width:26px;border-radius:5px 5px 2px 2px;background:var(--line2)}
-.bars4 i:nth-child(3){background:#9fb3f6}
-.bars4 i:last-child{background:var(--accent)}
-.viz .delta{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500;align-self:flex-start;margin-top:12px}
-.eyebrow.num::before{display:none}
-.eyebrow.num span{width:20px;height:20px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11.5px;letter-spacing:0}
-
-/* diagram shell */
-.board{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2.2vw,28px)}
-.card{background:var(--page);border:1px solid var(--line);border-radius:16px;padding:20px}
-.k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
-.ptitle{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
-.ptitle .l{font-family:var(--mono);font-size:12px;width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;transform:translateY(-2px)}
-.ptitle h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
-.ptitle .k{margin-left:auto}
-
-/* benchmark diagram */
-.bench{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.22fr) 26px minmax(0,1fr);align-items:stretch}
-.arrow{display:grid;place-items:center;color:var(--ink3)}
-.arrow svg{width:18px;height:18px}
-.zone{border-radius:12px;padding:12px;display:grid;gap:8px}
-.zone + .zone{margin-top:10px}
-.zone-h{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-.zone-h svg{width:13px;height:13px}
-.zone.fixed{background:var(--paper);border:1px solid var(--line)}
-.zone.fixed .zone-h{color:var(--ink2)}
-.zone.agent{background:var(--accent-soft);border:1px dashed var(--accent-line)}
-.zone.agent .zone-h{color:var(--accent)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{background:var(--page);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.35}
-.tile b{display:block;font-weight:600;font-size:13.5px}
-.tile span{color:var(--ink2);font-size:12.5px}
-.zone.agent .tile{border-color:var(--accent-line)}
-.checks{list-style:none;display:grid;gap:8px}
-.checks li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--page)}
-.checks .n{width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--ink2)}
-.checks b{font-weight:600;font-size:14px;display:block;line-height:1.3}
-.checks span{font-size:12.5px;color:var(--ink2);line-height:1.35;display:block}
-.checks .ok{width:20px;height:20px;color:var(--config)}
-.checks li.hack{border-color:var(--accent-line)}
-.reject{margin-top:12px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--ink2);padding:10px 12px;border-radius:10px;background:#fff5f5;border:1px solid #f6d5d6}
-.reject svg{width:16px;height:16px;color:var(--bad);flex:none;margin-top:1px}
-.reject b{color:var(--bad);font-weight:600}
-.measure{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;padding:11px;border-radius:10px;background:var(--ink);color:#aeb6c6}
-.measure b{color:#fff;font-weight:500}
-.path{list-style:none;display:grid}
-.path li{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;min-height:38px;position:relative}
-.path li::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
-.path li:first-child::before{top:50%}
-.path li:last-child::before{bottom:50%}
-.path .node{width:14px;height:14px;border-radius:50%;background:var(--page);border:2px solid var(--ink3);position:relative;z-index:1}
-.path li:last-child .node{background:var(--ink);border-color:var(--ink)}
-.path .lbl{font-size:13.5px;font-weight:500}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.chip::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
-.c-n{color:var(--ink2);background:var(--paper)}.c-s{color:#b85f0e;background:#fff1e3}.c-c{color:#0b7a68;background:#e2f6f2}.c-i{color:#56627a;background:#edf0f5}
-.shares{display:grid;gap:10px;margin-top:12px}
-.sh{display:grid;gap:5px}
-.sh > span{font-size:12.5px;color:var(--ink2)}
-.sh.us > span{color:var(--accent);font-weight:600}
-.sharebar{display:flex;height:20px;border-radius:6px;overflow:hidden;gap:2px}
-.sharebar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);font-size:11px;color:#fff;min-width:0;overflow:hidden}
-.share-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--ink2)}
-.share-legend span{display:inline-flex;align-items:center;gap:6px}
-.share-legend i{width:8px;height:8px;border-radius:2px}
-.goal{margin-top:12px;display:grid;gap:6px}
-.note{font-size:12.5px;color:var(--ink3);line-height:1.45;margin-top:12px}
-
-.subhead{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;margin:clamp(40px,5vw,56px) 0 18px}
-.subhead h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
-.subhead p{font-size:15px;color:var(--ink2);max-width:70ch}
-.tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.trk{display:grid;gap:12px;align-content:start}
-.trk svg{width:100%;height:auto;border-radius:10px;background:var(--paper)}
-.trk .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.trk h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.trk .cnt{font-family:var(--mono);font-size:12px;color:var(--accent)}
-.trk p{font-size:13.5px;line-height:1.5;color:var(--ink2)}
-.trk .what{font-size:13px;color:var(--ink3);line-height:1.45}
-
-/* flow diagram */
-.mgr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--ink);color:#cfd5e2;font-size:13.5px}
-.mgr b{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.1em;color:#fff;padding:3px 9px;border:1px solid #3a4252;border-radius:6px}
-.mgr span{display:inline-flex;align-items:center;gap:14px}
-.mgr span + span::before{content:"";width:4px;height:4px;border-radius:50%;background:#5a6375}
-.drops,.stages{display:grid;grid-template-columns:minmax(0,.62fr) 26px minmax(0,2.1fr) 26px minmax(0,.62fr)}
-.drops{height:16px}
-.drops i{border-left:1px dashed var(--line2);margin-left:50%}
-.stages{align-items:stretch}
-.stage{display:flex;flex-direction:column;gap:8px}
-.stage .foot{margin-top:auto;padding-top:14px}
-.stage h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
-.stage p{font-size:13.5px;color:var(--ink2);line-height:1.5}
-.de{border:1.5px solid var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
-.de > .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.de .top .k{color:var(--accent)}
-.de .top h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
-.lane{display:grid;gap:10px;padding:12px 0}
-.lane + .lane{border-top:1px dashed var(--line2)}
-.lane-h{display:flex;align-items:center;gap:10px}
-.lane-h small{font-size:12.5px;color:var(--ink3)}
-.steps{display:flex;align-items:stretch;flex-wrap:wrap;row-gap:8px}
-.st{flex:1 1 0;min-width:86px;display:grid;gap:2px;align-content:start;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);position:relative}
-.st + .st{margin-left:14px}
-.st + .st::before{content:"";position:absolute;left:-12px;top:50%;width:9px;height:1.5px;background:var(--ink3)}
-.st + .st::after{content:"";position:absolute;left:-4px;top:calc(50% - 3.25px);border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:4px solid var(--ink3)}
-.st b{font-size:13px;font-weight:600}
-.st span{font-size:11.5px;color:var(--ink2);line-height:1.35}
-.st.s{background:#fff6ec;border-color:#f7d6b4}
-.st.c{background:#e9f8f4;border-color:#b6e5da}
-.loopback{display:flex;align-items:center;gap:10px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--accent)}
-.loopback svg{width:20px;height:20px;flex:none}
-.record{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 16px;border-radius:12px;border:1px dashed var(--line2);background:var(--page);font-size:13.5px;color:var(--ink2)}
-.record svg{width:18px;height:18px;color:var(--ink);flex:none}
-.record b{color:var(--ink);font-weight:600}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-.card h3.t{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.card .sub{font-size:13px;color:var(--ink3);margin-top:2px}
-.costs{display:grid;gap:14px;margin-top:22px}
-.cost{display:grid;grid-template-columns:176px 1fr 64px;gap:12px;align-items:center}
-.cost .nm b{display:block;font-size:13.5px;font-weight:600}
-.cost .nm span{font-size:12px;color:var(--ink3)}
-.cost .tr{height:10px;border-radius:999px;background:var(--paper);overflow:hidden}
-.cost .tr i{display:block;height:100%;border-radius:999px;background:var(--ink)}
-.cost .v{font-family:var(--mono);font-size:13px;text-align:right}
-.fraction{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
-.fraction .tr{height:10px;border-radius:999px;background:var(--paper);margin-top:10px;overflow:hidden}
-.fraction .tr i{display:block;height:100%;width:19.6%;background:var(--accent);border-radius:999px}
-.fraction b{color:var(--ink);font-weight:600}
-.walk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end;height:190px;margin-top:22px;border-bottom:1px solid var(--line2)}
-.walk .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
-.walk .val{font-family:var(--mono);font-size:12.5px;text-align:center}
-.walk .bar{border-radius:6px 6px 0 0;background:var(--accent);min-height:3px}
-.walk .col:first-child .bar{background:var(--line2)}
-.walk .col:last-child .bar{background:var(--ink)}
-.walk-x{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:8px}
-.walk-x div{text-align:center;font-size:12px;color:var(--ink2);line-height:1.3}
-.walk-x small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--accent);margin-top:2px}
-
-/* results */
-.ctrl{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--tile);gap:2px}
-.seg button{height:34px;padding:0 16px;border-radius:999px;font-size:14px;color:var(--ink2);font-weight:500}
-.seg button[aria-pressed="true"]{background:var(--page);color:var(--ink);box-shadow:0 1px 3px rgba(15,25,50,.12)}
-.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.score{display:grid;gap:4px;padding:18px 20px}
-.score .who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink2)}
-.score .who i{width:10px;height:10px;border-radius:50%}
-.score .val{font-size:40px;line-height:1.05;letter-spacing:-.035em;font-weight:600;font-variant-numeric:tabular-nums}
-.score .sub{font-size:12.5px;color:var(--ink3)}
-.score.us{border-color:var(--accent-line);background:linear-gradient(180deg,var(--accent-soft),var(--page) 80%)}
-.score.us .val{color:var(--accent)}
-.score.empty{visibility:hidden}
-.prow,.ghead,.axis{display:grid;grid-template-columns:150px minmax(0,1fr) 58px;gap:16px;align-items:center;padding:0 14px}
-.prow{min-height:34px;border-radius:8px}
-.prow:hover{background:var(--paper)}
-.prow .nm{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .us{font-family:var(--mono);font-size:13px;text-align:right;color:var(--accent);font-weight:500}
-.prow .us.x{color:var(--ink3)}
-.lanebg{position:relative;height:30px;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:25% 100%;background-repeat:repeat-x;border-right:1px solid var(--line)}
-.span{position:absolute;top:50%;height:2px;background:var(--line2);transform:translateY(-50%)}
-.dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--page);box-sizing:content-box}
-.dot.us{width:13px;height:13px;z-index:2;box-shadow:0 0 0 3px rgba(43,79,214,.16)}
-.xm{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:600;line-height:1}
-.ghead{padding-top:14px;padding-bottom:4px}
-.ghead .k{color:var(--ink)}
-.axis .ticks{position:relative;height:20px;font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
-.axis .ticks span{position:absolute;transform:translateX(-50%)}
-.axis .ticks span:first-child{transform:none}
-.axis .ticks span:last-child{transform:translateX(-100%)}
-.axis .lab{font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
-.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13.5px;color:var(--ink2)}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.legend i{width:10px;height:10px;border-radius:50%}
-
-/* RAI */
-.rai{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}
-.loop{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);grid-template-rows:auto 112px auto}
-.ln{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:3px;align-content:center;background:var(--page)}
-.ln b{font-size:15px;font-weight:600;line-height:1.3}
-.ln span{font-size:12.5px;color:var(--ink2);line-height:1.4}
-.ln.dark{background:var(--ink);border-color:var(--ink);color:#fff}
-.ln.dark span{color:#b9c0ce}
-.ln.blue{background:var(--accent-soft);border-color:var(--accent-line)}
-.ln.blue b{color:var(--accent)}
-.ar{display:flex;color:var(--ink3);font-size:12px;line-height:1.35}
-.ar.h{flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:0 10px}
-.lh{display:block;width:100%;height:1.5px;background:currentColor;position:relative}
-.lh::after{content:"";position:absolute;right:-1px;top:-3.25px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
-.ar.left .lh::after{right:auto;left:-1px;border-left:0;border-right:7px solid currentColor}
-.ar.v{align-items:center;gap:12px;padding:8px 0 8px calc(50% - .75px)}
-.lv{display:block;width:1.5px;height:100%;background:currentColor;position:relative;flex:none}
-.lv::after{content:"";position:absolute;bottom:-1px;left:-3.25px;border-top:7px solid currentColor;border-left:4px solid transparent;border-right:4px solid transparent}
-.ar.v span{white-space:nowrap}
-.ar.up{color:var(--accent)}
-.ar.up .lv::after{bottom:auto;top:-1px;border-top:0;border-bottom:7px solid currentColor}
-.ar.c{align-items:center;justify-content:center;color:var(--line2)}
-.ar.c svg{width:34px;height:34px}
-.levels{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.levels span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink2)}
-.levels b{font-family:var(--mono);font-weight:500;color:var(--accent);margin-right:6px}
-.chain{display:grid;gap:16px;margin-top:22px}
-.ver{display:grid;gap:6px}
-.ver .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13.5px}
-.ver .top b{font-weight:600}
-.ver .top em{font-style:normal;color:var(--ink3);font-size:12.5px;margin-left:8px}
-.ver .top .v{font-family:var(--mono);font-size:14px;font-weight:500}
-.ver .tr{height:14px;border-radius:999px;background:var(--paper);overflow:hidden}
-.ver .tr i{display:block;height:100%;border-radius:999px}
-.gain{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
-.gain b{font-size:28px;letter-spacing:-.03em;color:var(--accent);font-weight:600}
-
-/* cite */
-.cite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.cite h2{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.025em;font-weight:600;margin-top:16px}
-.authors{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:16px;font-weight:500}
-.authors sup{font-size:11px;color:var(--accent);margin-left:1px}
-.affil{margin-top:12px;font-size:14px;color:var(--ink2);display:grid;gap:4px}
-.affil sup{color:var(--accent)}
-.orgs{display:flex;flex-wrap:wrap;gap:2px 16px}
-.orgs span{white-space:nowrap}
-.bib{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px}
-.bib pre{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--ink2);padding:22px;overflow-x:auto}
-.bib .btn{position:absolute;top:12px;right:12px;height:32px;padding:0 14px;font-size:13px}
-footer{border-top:1px solid var(--line);padding-block:28px 40px;font-size:13px;color:var(--ink3)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-/* responsive */
-@media (max-width:980px){
-  .hero-grid{grid-template-columns:1fr}
-  .bench,.stages{grid-template-columns:1fr}
-  .bench .arrow,.stages .arrow{height:26px;transform:rotate(90deg)}
-  .drops{display:none}
-  .tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pillars{grid-template-columns:1fr}
-  .duo,.rai,.cite{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:620px){
-  .pill{font-size:11.5px}
-  .tracks{grid-template-columns:1fr}
-  .trk{grid-template-columns:112px 1fr;column-gap:14px;row-gap:4px;align-items:start}
-  .trk svg{grid-row:span 3}
-  .trk .row{flex-direction:column;gap:0}
-  .mgr{flex-direction:column;align-items:flex-start;gap:6px}
-  .mgr span + span::before{display:none}
-  .st{grid-template-columns:72px 1fr;align-items:baseline;padding:7px 10px}
-  .lane{grid-template-columns:1fr}
-  .st{flex-basis:100%;display:grid}
-  .st + .st{margin-left:0;margin-top:10px}
-  .st + .st::before{left:50%;top:-10px;width:1.5px;height:7px}
-  .st + .st::after{left:calc(50% - 3.25px);top:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid var(--ink3);border-bottom:0}
-  .scores{gap:8px}
-  .score{padding:12px}
-  .score .who{font-size:12px;white-space:nowrap}
-  .score .who i{display:none}
-  .score .val{font-size:24px}
-  .score .sub{display:none}
-  .axis .ticks span.mid{display:none}
-  .loop{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)}
-  .ar.h span{display:none}
-  .ar.c{visibility:hidden}
-  .ar.v span{font-size:11px;white-space:normal}
-  .loop{grid-template-rows:auto 96px auto}
-  .prow,.ghead,.axis{grid-template-columns:92px minmax(0,1fr) 40px;gap:10px;padding:0 6px}
-  .prow .nm{font-size:12.5px}
-  .cost{grid-template-columns:1fr 56px;row-gap:6px}
-  .cost .nm{grid-column:1 / -1;display:flex;gap:8px;align-items:baseline}
-  .walk-x div{font-size:11px}
-}
-@media (max-width:620px){
-  .hero{padding-top:calc(108px + env(safe-area-inset-top,0px))}
-  .hero h1 span{display:block}
-  .cta{gap:7px}
-  .cta .btn{font-size:13.5px;padding-inline:11px;gap:6px}
-  .bib pre{padding-top:54px}
-}
-@media (max-width:375px){
-  .pillars,.bench,.stages,.tracks,.hero-grid{grid-template-columns:minmax(0,1fr)}
-  .wrap{padding-inline:14px}
-  .viz{padding-inline:5px;gap:5px}
-  .pillar,.board,.card{padding:12px}
-  .pillar .viz .chip{padding-inline:5px;font-size:11px}
-  .score{padding:10px 5px}
-  .score .who{font-size:11px}
-  .trk{grid-template-columns:88px minmax(0,1fr)}
-  .hero h1{font-size:38px}
-  .cta .btn{font-size:13px;padding-inline:9px}
-  .cta .btn svg{display:none}
-}
-</style>
+<meta property="og:url" content="https://jiayi-19.github.io/ArchOrchestra/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://jiayi-19.github.io/ArchOrchestra/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ao-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
 </head>
 <body>
-<nav class="nav" aria-label="Main">
-  <a class="brand" href="#top"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="#0b0f17"/><g fill="#fff"><rect x="5" y="5" width="3" height="3" rx=".6"/><rect x="8.5" y="5" width="3" height="3" rx=".6" opacity=".45"/><rect x="12" y="5" width="3" height="3" rx=".6" opacity=".45"/><rect x="5" y="8.5" width="3" height="3" rx=".6" opacity=".45"/><rect x="8.5" y="8.5" width="3" height="3" rx=".6"/><rect x="12" y="8.5" width="3" height="3" rx=".6" opacity=".45"/><rect x="5" y="12" width="3" height="3" rx=".6" opacity=".45"/><rect x="8.5" y="12" width="3" height="3" rx=".6" opacity=".45"/></g><rect x="12" y="12" width="3" height="3" rx=".6" fill="#5b7cf0"/></svg>ArchOrchestra</a>
-  <div class="links">
-    <a href="#benchmark">Benchmark</a>
-    <a href="#flow">Design flow</a>
-    <a href="#results">Results</a>
-    <a href="#rai">Self-improvement</a>
-    <a href="#cite">Cite</a>
-  </div>
-  <a class="btn btn-dark" href="https://github.com/jiayi-19/ArchOrchestra"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-</nav>
-
-<main id="top">
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="pill"><i></i>19 accelerators · 4 tracks · scored in RTL</span>
-      <h1>Agents design accelerators. <span>RTL keeps the score.</span></h1>
-      <p class="lede">ArchOrchestra has three parts. <strong>ArchOrchestra Bench</strong> scores design agents on 19 published accelerators in RTL. Its <strong>design flow</strong> organizes specialized agents to find and tune better structures. <strong>Recursive agent improvement</strong> lets the flow revise itself.</p>
-      <div class="cta">
-        <a class="btn btn-dark" aria-disabled="true" title="The arXiv link will be added when the paper is posted"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6 8.5h4.5M6 11h4.5"/></svg>Paper<span class="soon">SOON</span></a>
-        <a class="btn btn-line" href="https://github.com/jiayi-19/ArchOrchestra"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>GitHub</a>
-        <a class="btn btn-line" href="#cite">BibTeX</a>
-      </div>
-    </div>
-    <figure class="die">
-      <canvas id="die" aria-label="Animated accelerator floorplan with SRAM banks, a processing-element array, and an on-chip network. The highlighted region is what the agent may rewrite in each benchmark track."></canvas>
-      <figcaption class="die-foot">
-        <span class="t" id="die-t"><b>Compute track</b> · agents may rewrite the arithmetic array and its control</span>
-        <span class="dots" id="die-dots" role="group" aria-label="Show track"></span>
-      </figcaption>
-    </figure>
-  </div>
-</header>
-
-<section class="contrib" aria-label="Three contributions">
-  <div class="wrap">
-    <div class="contrib-h"><div class="eyebrow">Three contributions</div><p>Each one has its own section below.</p></div>
-    <div class="pillars">
-      <a class="pillar" href="#benchmark">
-        <div class="ph"><span class="no">1</span><span class="k">Benchmark</span></div>
-        <div class="viz" aria-hidden="true"><span class="ck5"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg></i><em></em><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg></i><em></em><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg></i><em></em><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg></i><em></em><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-7"/></svg></i></span><svg class="to" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><span class="adp">ADP</span></div>
-        <h3>ArchOrchestra Bench</h3>
-        <p>19 published accelerators become RTL design tasks. Every agent gets the same conditions, and an isolated evaluator scores the final RTL.</p>
-        <div class="metric"><b>12</b><span>reward-hacking designs of general agents caught by 699 hidden function checks</span></div>
-        <span class="more">The benchmark<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-      </a>
-      <a class="pillar" href="#flow">
-        <div class="ph"><span class="no">2</span><span class="k">Design flow</span></div>
-        <div class="viz" aria-hidden="true"><span class="chip c-s">Discovery</span><svg class="swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/></svg><span class="chip c-c">Exploration</span></div>
-        <h3>A team of design agents</h3>
-        <p>Eight specialized agents find new structures with Discovery, tune them with Exploration, and refine the implementation around the loop.</p>
-        <div class="metric"><b>60.8%<small>vs 50.1%</small></b><span>ADP score against Codex with GPT-6.1-sol, and 73.7% against 69.7% with Claude Opus 5.5</span></div>
-        <span class="more">The design flow<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-      </a>
-      <a class="pillar" href="#rai">
-        <div class="ph"><span class="no">3</span><span class="k">Recursive agent improvement</span></div>
-        <div class="viz" aria-hidden="true"><span class="bars4"><i style="height:66%"></i><i style="height:73%"></i><i style="height:81%"></i><i style="height:95%"></i></span><span class="delta">+14.9</span></div>
-        <h3>A flow that improves itself</h3>
-        <p>A flow improver edits the flow from the records of finished tasks. The benchmark keeps an edit only if the new flow designs better accelerators.</p>
-        <div class="metric"><b>+14.9<small>points</small></b><span>mean ADP gain on six tasks, from 51.3% to 66.2%, after two kept edits</span></div>
-        <span class="more">Recursive agent improvement<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-      </a>
-    </div>
-  </div>
+<a class="skip" href="#overview">Skip to overview</a>
+<header><div class="wrap headrow">
+<a class="brand" href="#top" aria-label="ArchOrchestra home"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#0b121e"/><path d="M12 5V9M18 5V9M24 5V9M12 27v4M18 27v4m6-4v4M5 12h4m-4 6h4m-4 6h4m18-12h4m-4 6h4m-4 6h4" stroke="#a9b7c9" stroke-width="1.8"/><rect x="9" y="9" width="18" height="18" rx="3" stroke="#e6f0ff" stroke-width="1.5"/><path fill="#5c9bff" d="M12 12h5v5h-5zM19 12h5v5h-5zM12 19h5v5h-5z"/><path fill="#ff9c46" d="M19 19h5v5h-5z"/></svg><span>Arch<em>Orchestra</em></span></a>
+<nav id="nav" aria-label="Page navigation"><a href="#overview">Overview</a><a href="#findings">Findings</a><a href="#results">Results</a><a href="#paper">Paper</a></nav>
+<div class="tools">
+<button id="theme" aria-label="Switch to dark mode" class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg></button>
+<a href="https://github.com/jiayi-19/ArchOrchestra" class="icon" aria-label="GitHub repository" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="icon menu" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></div></header>
+<main>
+<section class="hero" id="top">
+<div class="wrap">
+<p class="eyebrow">RTL benchmark · Multi&#8209;agent design · Recursive improvement</p>
+<h1>Arch<span>Orchestra</span></h1>
+<p class="tagline">Benchmarking and orchestrating agentic accelerator design.</p>
+<ul class="pills" aria-label="Design changes"><li>architecture</li><li>configuration</li><li>RTL implementation</li></ul>
+<div class="actions">
+<a class="btn" href="#paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11l-6-6ZM14 3v6h5M8 13h8m-8 4h6"/></svg> Paper</a>
+<a class="btn bold" href="https://github.com/jiayi-19/ArchOrchestra" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>
+<a class="btn" href="#film">Watch overview <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+</div>
+<figure class="trace surface" aria-label="EIE decoder, a gap of 32 zeros between two weights">
+<div class="chart">
+<div class="axis">EIE decoder</div><div class="axis">Cycle 1</div><div class="axis">Cycle 2</div><div class="axis">Cycle 3</div>
+<div class="rowname">Original</div>
+<div class="cycle"><b>P₁</b></div><div class="cycle"><b>P₂</b></div><div class="cycle"><b class="weight">W <small>· MAC</small></b></div>
+<div class="rowname">DE Loop 1</div>
+<div class="cycle"><b>P₁</b><b>P₂</b></div><div class="cycle"><b class="weight">W <small>· MAC</small></b></div><div class="saved"><span>1 cycle saved</span></div>
+<div class="rowname">DE Loop 2</div>
+<div class="cycle"><b>P₁</b><b>P₂</b><b class="weight">W</b></div><div class="saved two"><span>2 cycles saved</span></div>
+<div class="sweep" aria-hidden="true"><i></i></div>
+</div>
+<figcaption><strong>32 consecutive zeros</strong><span><i class="key pad"></i>P₁, P₂ · padding</span><span><i class="key weight"></i>W · weight issued to MAC</span><span><i class="key line"></i>idle cycles eliminated</span>
+<button class="icon small" id="scan" aria-label="Pause decoder animation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button></figcaption>
+</figure>
+<div class="stats">
+<div><strong>19</strong><b>design tasks</b><p>based on published accelerators</p></div>
+<div><strong>4</strong><b>design tracks</b><p>compute, memory, network, and integrated</p></div>
+<div><strong>8</strong><b>specialized roles</b><p>from workload analysis to RTL implementation</p></div>
+<div><strong>2</strong><b>underlying models</b><p>GPT-6.1-sol and Claude Opus 5.5</p></div>
+</div>
+</div>
 </section>
-
-<!-- BENCHMARK -->
-<section id="benchmark" class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow num"><span>1</span>ArchOrchestra Bench</div>
-      <h2 class="h2">The agent is the only variable.</h2>
-      <p class="lede">Each task gives an agent the RTL of a published accelerator and asks for a lower area-delay product (ADP) on its native workload. The benchmark owns everything except the agent's edits, and an isolated evaluator scores the final RTL.</p>
-    </div>
-
-    <div class="board bench">
-      <div class="card">
-        <div class="ptitle"><span class="l">a</span><h3>A design task</h3><span class="k">MPNA</span></div>
-        <div class="zone fixed">
-          <div class="zone-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Benchmark owns</div>
-          <div class="tiles">
-            <div class="tile"><b>Baseline RTL</b><span>the published design</span></div>
-            <div class="tile"><b>Workload</b><span>AlexNet, native precision</span></div>
-            <div class="tile"><b>Constraints</b><span>5 ns clock, storage limits</span></div>
-            <div class="tile"><b>Evaluator</b><span>own testbench, held-out inputs</span></div>
-          </div>
-        </div>
-        <div class="zone agent">
-          <div class="zone-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Agent owns</div>
-          <div class="tiles">
-            <div class="tile"><b>Edits</b><span>6 files: control, CONV and FC arrays, delivery</span></div>
-            <div class="tile"><b>Search</b><span>its own strategy, fixed budget</span></div>
-          </div>
-        </div>
-        <div class="goal"><span class="k">Goal: lower ADP</span><div class="measure"><b>ADP</b><span>=</span><b>area</b><span>×</span><b>cycles</b><span>×</span><b>clock</b></div></div>
-      </div>
-      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
-      <div class="card">
-        <div class="ptitle"><span class="l">b</span><h3>Five checks on every submission</h3></div>
-        <ol class="checks">
-          <li><span class="n">1</span><div><b>Scope</b><span>edits stay in the editable region</span></div><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3.2 3L15 6.5"/></svg></li>
-          <li><span class="n">2</span><div><b>Synthesis</b><span>no simulation-only constructs</span></div><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3.2 3L15 6.5"/></svg></li>
-          <li><span class="n">3</span><div><b>Correctness</b><span>every output matches on held-out inputs</span></div><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3.2 3L15 6.5"/></svg></li>
-          <li><span class="n">4</span><div><b>Resources</b><span>storage, state bits, instances within the baseline</span></div><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3.2 3L15 6.5"/></svg></li>
-          <li class="hack"><span class="n">5</span><div><b>Reward hacking</b><span>699 hidden function checks, legal parameters</span></div><svg class="ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3.2 3L15 6.5"/></svg></li>
-        </ol>
-        <div class="reject"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.2"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></svg><span><b>Rejected:</b> a CGSA design with one extra processing element uses 17 instances against a limit of 16.</span></div>
-      </div>
-      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
-      <div class="card">
-        <div class="ptitle"><span class="l">c</span><h3>Where the gain comes from</h3></div>
-        <ol class="path">
-          <li><span class="node"></span><span class="lbl">Baseline</span><span></span></li>
-          <li><span class="node"></span><span class="lbl">Design 1</span><span class="chip c-c">Configuration</span></li>
-          <li><span class="node"></span><span class="lbl">Design 2</span><span class="chip c-i">Implementation</span></li>
-          <li><span class="node"></span><span class="lbl">Design 3</span><span class="chip c-s">Structure</span></li>
-          <li><span class="node"></span><span class="lbl">Final design</span><span class="chip c-c">Configuration</span></li>
-        </ol>
-        <div class="note">Three model judges label every step the agent kept, and the gain splits into ability shares. GPT-6.1-sol:</div>
-        <div class="shares">
-          <div class="sh us"><span>ArchOrchestra</span><div class="sharebar" role="img" aria-label="Structure 34%, configuration 11%, implementation 55%"><i style="width:34%;background:var(--struct)">34</i><i style="width:11%;background:var(--config)">11</i><i style="width:55%;background:var(--impl)">55</i></div></div>
-          <div class="sh"><span>Codex</span><div class="sharebar" role="img" aria-label="Structure 26%, configuration 20%, implementation 54%"><i style="width:26%;background:var(--struct)">26</i><i style="width:20%;background:var(--config)">20</i><i style="width:54%;background:var(--impl)">54</i></div></div>
-          <div class="sh"><span>OpenEvolve</span><div class="sharebar" role="img" aria-label="Structure 9%, configuration 19%, implementation 72%"><i style="width:9%;background:var(--struct)">9</i><i style="width:19%;background:var(--config)">19</i><i style="width:72%;background:var(--impl)">72</i></div></div>
-        </div>
-        <div class="share-legend"><span><i style="background:var(--struct)"></i>Structure</span><span><i style="background:var(--config)"></i>Config.</span><span><i style="background:var(--impl)"></i>Implementation</span></div>
-      </div>
-    </div>
-
-    <div class="subhead"><h3>Four tracks</h3><p>A track decides which part of the accelerator an agent may rewrite. Each task keeps the native workload, precision, and storage of its accelerator.</p></div>
-    <div class="tracks" id="tracks"></div>
-  </div>
+<section id="film" class="film block">
+<div class="wrap center">
+<p class="label">The whole work</p>
+<h2>ArchOrchestra<br><span>in a minute.</span></h2>
+</div>
+<div class="deck surface" aria-label="One-minute overview" role="region" aria-roledescription="carousel">
+<div class="slides">
+<article id="scene0" class="scene">
+<div><p class="label"><b>01</b> Fair evaluation</p>
+<h3>An 82% reduction in ADP. <em>Should it count?</em></h3>
+<p>On CGSA, one agent cut area-delay product (ADP) by fixing layer shapes in hardware. It passed the target workload. Only one of 17 additional tests passed.</p></div>
+<div class="checks" role="img" aria-label="The hard-wired design passed 1 out of 17 coverage tests. The fast path with general support passed all 17.">
+<div><b>Hard-wired shapes</b><div class="dots fail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>1 / 17</strong></div>
+<div><b>Fast path + general path</b><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>17 / 17</strong></div>
+</div>
+<p class="take">Only the fast path preserved support for other shapes and passed all 17 checks.</p>
+</article>
+<article id="scene1" class="scene" hidden>
+<div><p class="label"><b>02</b> Discovery · EIE</p>
+<h3>Two padding bytes. <em>One useful multiply.</em></h3>
+<p>Each padding byte skips 16 zeros. For a gap of 32 zeros, the original decoder spends two cycles on padding. Discovery widened the decoder twice, keeping the weight format and a single multiplier per processing element.</p></div>
+<div class="decoder">
+<div class="choice" role="group" aria-label="Decoder version"><button data-step="0" aria-pressed="true">Original</button><button data-step="1" aria-pressed="false">DE Loop 1</button><button data-step="2" aria-pressed="false">DE Loop 2</button></div>
+<div id="cycles"></div>
+</div>
+<p class="take" id="trace-note" aria-live="polite">The original decoder reads P₁, P₂, and W in three cycles.</p>
+</article>
+<article id="scene2" class="scene" hidden>
+<div><p class="label"><b>03</b> Exploration · Precision2D</p>
+<h3>More cache, fewer cycles. <em>Too slow for the clock.</em></h3>
+<p>After Discovery connected the compute array directly to decoded rows, Exploration screened 25 combinations of SRAM bank depth and cache capacity per iteration.</p></div>
+<div class="bars short">
+<div><b>32 slots</b><div><i style="--w:100%"></i></div><strong>Meets 26 ns</strong></div>
+<div><b>64 slots</b><div><i style="--w:66.67%" class="orange"></i></div><strong>Misses 26 ns</strong></div>
+<small>Public cycle count relative to the 32-slot configuration in the first iteration</small>
+</div>
+<p class="take">Doubling the cache cut cycles by a third. Only the 32-slot option met timing.</p>
+</article>
+<article id="scene3" class="scene" hidden>
+<div><p class="label"><b>04</b> RTL screening</p>
+<h3>Which designs need <em>a full simulation?</em></h3>
+<p>Each candidate runs on a representative block of operators. Of 9,255 screened candidates, 1,811 advanced to full-workload RTL simulation.</p></div>
+<div class="bars">
+<div><b>Full simulation for all</b><div><i class="gray" style="--w:100%"></i></div><strong>959.8 h</strong></div>
+<div><b>With screening</b><div><i style="--w:59.46%"></i></div><strong>570.7 h</strong></div>
+<small>Estimated cumulative RTL job-hours, including screening time</small>
+</div>
+<p class="take">Screening reduced estimated evaluation time by 40.5%.</p>
+</article>
+<article id="scene4" class="scene" hidden>
+<div><p class="label"><b>05</b> Design quality · 19 tasks</p>
+<h3>Hold the model fixed. <em>Change the design flow.</em></h3>
+<p>The benchmark compares each agent with ArchOrchestra under the same model and budget. The ADP score measures the reduction in area-delay product relative to the baseline accelerators.</p></div>
+<div class="bars">
+<div><b>Codex</b><div><i class="gray" style="--w:50.1%"></i></div><strong>50.1%</strong></div>
+<div><b>ArchOrchestra</b><div><i style="--w:60.8%"></i></div><strong>60.8%</strong></div>
+<small>Overall ADP score with GPT-6.1-sol · higher is better</small>
+</div>
+<p class="take">ArchOrchestra improved the score by 21.4% relative to Codex.</p>
+</article>
+<article id="scene5" class="scene" hidden>
+<div><p class="label"><b>06</b> Recursive agent improvement</p>
+<h3>The agents also revise <em>how they design.</em></h3>
+<p>The flow improver found missed opportunities before and after architectural exploration. It introduced closing refinement, then allowed architectural changes during opening refinement.</p></div>
+<div class="bars">
+<div><b>Initial workflow</b><div><i class="gray" style="--w:51.3%"></i></div><strong>51.3%</strong></div>
+<div><b>Round 1</b><div><i style="--w:56.7%"></i></div><strong>56.7%</strong></div>
+<div><b>Round 2</b><div><i class="teal" style="--w:66.2%"></i></div><strong>66.2%</strong></div>
+<small>ADP score on six matched tasks with GPT-6.1-sol</small>
+</div>
+<p class="take">Together the two revisions added 14.9 percentage points.</p>
+</article>
+</div>
+<div class="transport"><button class="icon" id="play" aria-label="Play overview"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L20 12 6 21Z"/></svg></button><div class="chapters" role="group" aria-label="Overview chapters">
+<button aria-controls="scene0" aria-pressed="true">Benchmark</button>
+<button aria-controls="scene1" aria-pressed="false">Discovery</button>
+<button aria-controls="scene2" aria-pressed="false">Exploration</button>
+<button aria-controls="scene3" aria-pressed="false">Screening</button>
+<button aria-controls="scene4" aria-pressed="false">Results</button>
+<button aria-controls="scene5" aria-pressed="false">Improvement</button>
+</div></div></div>
 </section>
+<section class="block" id="overview"><div class="wrap introgrid">
+<div>
+<p class="label">Overview</p>
+<h2>How well can AI agents design hardware accelerators?</h2>
+<p class="lead"><b>ArchOrchestra</b> brings architectural decisions and register-transfer level (RTL) implementation into one design loop. Agents build a design, measure it, and use the results to decide what to change next.</p>
+</div>
+<div class="contributions"><p class="label">Contributions</p>
+<ul>
+<li id="benchmark"><b>An executable benchmark.</b> For each task, every agent receives the same baseline RTL, workloads, constraints, and budget. An isolated evaluator checks correctness and attributes gains to structural, configuration, and implementation changes.</li>
+<li id="flow"><b>RTL-guided accelerator design.</b> A manager coordinates specialists who study the workload and locate bottlenecks. Discovery proposes new hardware structures. Exploration tunes each structure’s parameters. Measurements from the best verified design guide the next iteration.</li>
+<li id="rai"><b>Recursive agent improvement.</b> A dedicated agent studies records from completed tasks and proposes changes to the design workflow. The benchmark keeps a revision only if it improves the overall ADP score across matched tasks.</li>
+</ul></div>
+</div></section>
+<section id="findings" class="block alt"><div class="wrap">
+<p class="label">Findings</p>
+<h2>Structural changes improve designs on 16 of 19 tasks with both models.</h2>
+<div class="cards">
+<a href="#results" data-go="gpt"><strong>+21.4%</strong><h3>ADP score over Codex</h3><p>With GPT-6.1-sol, ArchOrchestra scores 60.8% versus 50.1% for Codex and leads on 15 tasks.</p></a>
+<a href="#results" data-go="claude"><strong>+5.7%</strong><h3>ADP score over Claude Code</h3><p>With Claude Opus 5.5, ArchOrchestra scores 73.7% versus 69.7% for Claude Code and leads on 14 tasks.</p></a>
+<a href="#film" data-chapter="3"><strong>40.5%</strong><h3>Less RTL evaluation time</h3><p>Screening reduces estimated cumulative simulation time from 959.8 to 570.7 job-hours, including its own cost.</p></a>
+<a href="#film" data-chapter="5"><strong>+14.9<span title="percentage points"> pp</span></strong><h3>Gain from workflow revisions</h3><p>Two rounds of recursive improvement raise the ADP score from 51.3% to 66.2% on six tasks with GPT-6.1-sol.</p></a>
+</div>
+</div></section>
+<section class="block" id="results"><div class="wrap">
+<p class="label">Interactive results</p>
+<h2>Compare agents across 19 accelerator designs.</h2>
+<p class="lead">Choose an underlying model to compare agents under the same evaluation budget. Higher ADP scores mean larger reductions in area-delay product relative to the baseline accelerators.</p>
+<div class="surface results-panel">
+<div class="modelbar">
+<span>Underlying model</span>
+<div class="option" role="group" aria-label="Underlying model">
+<button data-model="gpt" aria-pressed="true">GPT-6.1-sol</button>
+<button data-model="claude" aria-pressed="false">Claude Opus 5.5</button>
+</div>
+</div>
+<div class="summary" aria-live="polite" aria-atomic="true">
+<div><h3>ADP score across 19 tasks</h3><div id="bars"></div></div>
+<div class="overall"><div id="gain"></div><p id="wins"></p></div>
+</div>
+<div class="controls"><h3>Results by task</h3>
+<div class="tracks" role="group" aria-label="Filter tasks by design track">
+<button aria-pressed="true" data-track="All">All <span>19</span></button>
+<button aria-pressed="false" data-track="Compute">Compute <span>5</span></button>
+<button aria-pressed="false" data-track="Memory">Memory <span>7</span></button>
+<button aria-pressed="false" data-track="Network">Network <span>5</span></button>
+<button aria-pressed="false" data-track="Integrated">Integrated <span>2</span></button>
+</div></div>
+<div class="metricbar">
+<label for="metric">Metric</label><select id="metric">
+<option value="score">ADP score</option><option value="share">Structural share</option></select>
+<p id="metric-hint"></p>
+</div>
+<div class="tablescroll" tabindex="0" role="region" aria-label="Performance by accelerator">
+<table><caption class="sr">Agent performance for each accelerator. Select a task to see its workload and editable region.</caption>
+<thead id="labels"></thead><tbody id="tasks"></tbody></table>
+</div>
+<div class="aftertable"><span id="count" role="status"></span><button class="textlink" id="expand" aria-expanded="false" aria-controls="tasks"></button><span>— &nbsp; No valid design</span></div>
+<div class="insight"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></div><p id="note"></p></div>
 
-<!-- FLOW -->
-<section id="flow" class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow num"><span>2</span>Design flow</div>
-      <h2 class="h2">Find a structure. Tune it. Then propose the next.</h2>
-      <p class="lede">A new structure performs well only with suitable parameters. ArchOrchestra therefore alternates Discovery and Exploration, and refines the implementation before and after the loop. Eight specialized agents share one record of measured facts.</p>
-    </div>
+</div>
+<div class="questions">
+<h3>How the benchmark works</h3>
+<details><summary>Which parts can an agent change? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
+<p>The 19 tasks span compute, memory, network, and integrated design. On MPNA, for example, agents can edit six RTL files covering control, arithmetic, and data delivery. The memory service, storage limits, and 5 ns clock stay fixed.</p></details>
+<details><summary>How does the evaluator catch reward hacking? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
+<p>The audit found 12 cases of reward hacking among 160 designs. Functional coverage checks across 699 hidden workloads caught nine cases. Checks on legal combinations of hardware parameters caught the other three.</p>
+<p>On CGSA, hard-wiring feature-map shapes failed 16 of 17 coverage tests. A fast path for 13 × 13 inputs that kept the general path passed all 17.</p></details>
+<details><summary>How is the ADP score calculated? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
+<p>Area-delay product (ADP) is hardware area multiplied by execution time. At the task’s fixed clock, the evaluator divides the design’s ADP by the baseline’s on each required workload.</p>
+<p>The task score is one minus the geometric mean of these ratios. The overall score uses the geometric mean of the task ratios. A task with no valid design contributes a ratio of 1, or zero gain.</p></details>
+<details><summary>Which design changes earned the gain? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary>
+<p>The benchmark measures each retained step on the target workload and attributes its logarithmic ADP gain to structure, configuration, or RTL implementation. It detects parameter changes automatically. Three independent judges classify the remaining edits without seeing the gains.</p></details>
 
-    <div class="board">
-      <div class="mgr"><b>MANAGER</b><span>dispatches every step</span><span>allocates the evaluation budget</span><span>selects the final design</span></div>
-      <div class="drops" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
-      <div class="stages">
-        <div class="card stage">
-          <span class="k">Stage 1</span>
-          <h3>Opening refinement</h3>
-          <p>One agent works freely on the baseline and removes its obvious inefficiencies.</p>
-          <div class="foot"><span class="chip c-n">Any change in scope</span></div>
-        </div>
-        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
-        <div class="card de">
-          <div class="top"><span class="k">Stage 2 · N rounds</span><h3>Discovery-Exploration loop</h3></div>
-          <div class="lane">
-            <div class="lane-h"><span class="chip c-s">Discovery</span><small>proposes new structures</small></div>
-            <div class="steps">
-              <div class="st"><b>Analyze</b><span>workload analyst, track specialist</span></div>
-              <div class="st"><b>Propose</b><span>literature researcher, Discovery agent</span></div>
-              <div class="st"><b>Filter</b><span>critic, approximation</span></div>
-              <div class="st"><b>Build</b><span>implementer</span></div>
-              <div class="st s"><b>Measure</b><span>screening, complete run</span></div>
-            </div>
-          </div>
-          <div class="lane">
-            <div class="lane-h"><span class="chip c-c">Exploration</span><small>tunes every verified design</small></div>
-            <div class="steps">
-              <div class="st"><b>Plan</b><span>Exploration agent, legal ranges</span></div>
-              <div class="st"><b>Screen</b><span>ranks every point</span></div>
-              <div class="st c"><b>Measure</b><span>complete run on the top 3</span></div>
-            </div>
-          </div>
-          <div class="loopback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg>The best tuned design becomes the parent of the next round.</div>
-        </div>
-        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
-        <div class="card stage">
-          <span class="k">Stage 3</span>
-          <h3>Closing refinement</h3>
-          <p>Removes wait states and repeated setup left after the last structural change.</p>
-          <div class="foot"><span class="chip c-i">Implementation only</span></div>
-        </div>
-      </div>
-      <div class="record"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="4.5" rx="6.5" ry="2.5"/><path d="M3.5 4.5v11c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-11M3.5 10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5"/></svg><span><b>Shared record.</b> Agents communicate only through candidates, measured costs, and verdicts, so no unverified claim passes between them.</span></div>
-    </div>
+</div>
+</div></section>
+<section id="paper" class="block alt"><div class="wrap">
+<div class="paper surface">
+<div class="paperrow">
+<div><p class="label">Paper</p>
+<h2>ArchOrchestra: Benchmarking and Orchestrating Agentic Accelerator Design</h2>
+<div class="byline">
+<div class="names">
+<span><a href="mailto:jqian302@gatech.edu">Jiayi Qian</a><sup>1*</sup></span>
+<span>Hanchen Yang<sup>1</sup></span>
+<span>Genhao Zhang<sup>2</sup></span>
+<span>Souvik Kundu<sup>3</sup></span>
+<span>Vijay Janapa Reddi<sup>4</sup></span>
+<span><a href="mailto:tushar@ece.gatech.edu">Tushar Krishna</a><sup>1*</sup></span>
+<span><a href="mailto:zishen.wan@columbia.edu">Zishen Wan</a><sup>2*</sup></span>
+</div>
+<div class="orgs"><span><sup>1</sup>Georgia Institute of Technology</span><span><sup>2</sup>Columbia University</span><span><sup>3</sup>Intel Labs</span><span><sup>4</sup>Harvard University</span><span class="corr">* Corresponding authors</span></div>
+</div>
 
-    <div class="duo">
-      <div class="card">
-        <h3 class="t">Cheap estimates decide what gets a full run</h3>
-        <div class="sub">Median time per candidate over all tasks</div>
-        <div class="costs">
-          <div class="cost"><div class="nm"><b>Approximation</b><span>arithmetic on stage cycles</span></div><div class="tr"><i style="width:3px"></i></div><div class="v">&lt;1 ms</div></div>
-          <div class="cost"><div class="nm"><b>Screening</b><span>one operator block</span></div><div class="tr"><i style="width:25.7%"></i></div><div class="v">128 s</div></div>
-          <div class="cost"><div class="nm"><b>Complete run</b><span>whole workload in RTL</span></div><div class="tr"><i style="width:100%"></i></div><div class="v">498 s</div></div>
-        </div>
-        <div class="fraction"><b>1,811 of 9,255</b> screened candidates (19.6%) received a complete run.<div class="tr" role="img" aria-label="19.6 percent"><i></i></div></div>
-      </div>
-      <div class="card">
-        <h3 class="t">Walkthrough: Precision2D</h3>
-        <div class="sub">ADP relative to the original design, held-out workload</div>
-        <div class="walk" id="walk"></div>
-        <div class="walk-x" id="walk-x"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- RESULTS -->
-<section id="results" class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">Results</div>
-      <h2 class="h2">The highest ADP score with both model families.</h2>
-      <p class="lede">ADP gain of the best valid design on each task, averaged over the scored workload and the function-check workloads. A task without a valid design counts as zero gain.</p>
-    </div>
-    <div class="ctrl">
-      <div class="seg" role="group" aria-label="Model family">
-        <button type="button" id="m-gpt" aria-pressed="true">GPT-6.1-sol</button>
-        <button type="button" id="m-claude" aria-pressed="false">Claude Opus 5.5</button>
-      </div>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div class="scores" id="scores"></div>
-    <div class="card" id="plot" style="padding:10px 8px 14px"></div>
-  </div>
-</section>
-
-<!-- RAI -->
-<section id="rai" class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow num"><span>3</span>Recursive agent improvement</div>
-      <h2 class="h2">The flow improves itself, and the benchmark decides.</h2>
-      <p class="lede">A flow improver reads the records of finished tasks, finds where the flow falls short, and proposes one edit. The evaluator compares the new flow with its parent on the same tasks, model, and budget, and keeps it only if it designs better accelerators.</p>
-    </div>
-    <div class="board rai">
-      <div class="card">
-        <div class="loop" role="img" aria-label="Loop: task records feed the flow improver, which proposes one edit as a candidate flow; the benchmark runs it on held-out inputs and keeps it only if it designs better accelerators on average; the kept flow produces the records for the next update.">
-          <div class="ln"><b>Task records</b><span>gains by ability, budget use</span></div>
-          <div class="ar h"><span>diagnose</span><i class="lh"></i></div>
-          <div class="ln dark"><b>Flow improver</b><span>finds the weak part</span></div>
-          <div class="ar v up"><i class="lv"></i><span>kept only if<br>better on average</span></div>
-          <div class="ar c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></div>
-          <div class="ar v"><i class="lv"></i><span>proposes<br>one edit</span></div>
-          <div class="ln blue"><b>Benchmark</b><span>same tasks, model, budget</span></div>
-          <div class="ar h left"><span>held-out inputs</span><i class="lh"></i></div>
-          <div class="ln"><b>Candidate flow</b><span>edits a role, the organization, or the flow</span></div>
-        </div>
-        <div class="levels"><span><b>1</b>Role: rules, analysis, measured values</span><span><b>2</b>Organization: roles and how they talk</span><span><b>3</b>Flow: stages, order, budget</span></div>
-      </div>
-      <div class="card">
-        <h3 class="t">The version chain</h3>
-        <div class="sub">Geometric-mean ADP gain on six tasks, GPT-6.1-sol</div>
-        <div class="chain" id="chain"></div>
-        <div class="gain"><b>+14.9</b><span>points from two kept edits, both at the flow level</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CITE -->
-<section id="cite" class="sec" style="padding-top:0">
-  <div class="wrap cite">
-    <div>
-      <div class="eyebrow">Paper</div>
-      <h2>ArchOrchestra: Benchmarking and Orchestrating Agentic Accelerator Design</h2>
-      <div class="authors">
-        <span>Jiayi Qian<sup>1*</sup></span><span>Hanchen Yang<sup>1</sup></span><span>Genhao Zhang<sup>2</sup></span><span>Souvik Kundu<sup>3</sup></span><span>Vijay Janapa Reddi<sup>4</sup></span><span>Tushar Krishna<sup>1*</sup></span><span>Zishen Wan<sup>2*</sup></span>
-      </div>
-      <div class="affil">
-        <span class="orgs"><span><sup>1</sup> Georgia Institute of Technology</span><span><sup>2</sup> Columbia University</span><span><sup>3</sup> Intel Labs</span><span><sup>4</sup> Harvard University</span></span>
-        <span>* Corresponding authors</span>
-      </div>
-      <div class="cta">
-        <a class="btn btn-dark" aria-disabled="true" title="The arXiv link will be added when the paper is posted">Paper<span class="soon">SOON</span></a>
-        <a class="btn btn-line" href="https://github.com/jiayi-19/ArchOrchestra">GitHub</a>
-      </div>
-    </div>
-    <div class="bib">
-      <button type="button" class="btn btn-line" id="copy">Copy</button>
-<pre id="bibtex">@article{qian2026archorchestra,
-  title   = {ArchOrchestra: Benchmarking and Orchestrating
-             Agentic Accelerator Design},
-  author  = {Qian, Jiayi and Yang, Hanchen and Zhang, Genhao and
-             Kundu, Souvik and Janapa Reddi, Vijay and
-             Krishna, Tushar and Wan, Zishen},
-  journal = {arXiv preprint},
-  year    = {2026}
-}</pre>
-    </div>
-  </div>
-</section>
+</div>
+<a href="https://github.com/jiayi-19/ArchOrchestra" class="btn" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub repository</a>
+</div>
+<details id="abstract" open><summary>Abstract</summary><p>Each generation of deep learning workloads introduces new computational demands that drive innovation in accelerator architectures. Designing such accelerators remains a labor-intensive process that requires extensive architectural expertise and iterative hardware evaluation. Large language model (LLM) agents can now reason about complex engineering problems, generate and modify register-transfer level (RTL) code, and invoke simulation and synthesis tools, making automated accelerator design increasingly practical. However, four challenges remain in evaluating and improving agents&#x27; ability to design accelerators. First, existing studies evaluate agents under different conditions, while simulator-based benchmarks are limited to the architectural mechanisms their simulators can represent. Second, a structural change can alter the optimal configuration, requiring agents to explore architectural structures and their configurations jointly. Third, exhaustively evaluating the resulting design space through RTL simulation and synthesis is prohibitively expensive. Fourth, fixed design workflows limit agents&#x27; ability to refine their design process based on accumulated experience.</p><p>To address these challenges, we present ArchOrchestra, a benchmark and a multi-agent orchestration framework for agentic accelerator design. The benchmark comprises 19 RTL design tasks based on published accelerators. An isolated evaluator measures the area-delay product (ADP) of each submission on held-out inputs, guards against reward hacking, and attributes gains to structural, configuration, and implementation changes. Drawing on the division of labor in human hardware design teams, ArchOrchestra coordinates specialized agents through a Discovery-Exploration loop that uses RTL feedback to guide architectural innovation and parameter tuning. Approximation and screening reduce evaluation costs. With recursive agent improvement (RAI), agents learn from past tasks to refine their roles, team organization, and design stages.</p><p>Under same model setting, ArchOrchestra improves the ADP score by 21.4% over Codex and 5.7% over Claude Code. Structural changes yield net ADP reductions for both models on 16 of 19 tasks. Screening cuts estimated cumulative RTL evaluation time by 40.5%. On six tasks, two rounds of RAI raise the score from 51.3% to 66.2%.</p></details>
+<details id="cite"><summary>BibTeX</summary><div class="citation"><button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 1-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg> Copy BibTeX</button><pre id="bibtex">@misc{qian_archorchestra,
+  title = {{ArchOrchestra}: Benchmarking and
+    Orchestrating Agentic Accelerator Design},
+  author = {Qian, Jiayi and Yang, Hanchen and
+    Zhang, Genhao and Kundu, Souvik and
+    Janapa Reddi, Vijay and Krishna, Tushar and
+    Wan, Zishen},
+  url = {https://jiayi-19.github.io/ArchOrchestra/}
+}</pre></div></details>
+</div>
+</div></section>
 </main>
-
-<footer><div class="wrap"><span>ArchOrchestra · 2026</span><span>Cycles from Verilator, area from Yosys on Nangate 45 nm and CACTI, timing from OpenSTA.</span></div></footer>
-
-<script>
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-
-/* ---------- shared floorplan geometry (units 100 x 78) ---------- */
-const FP = {
-  sram: {x:6, y:9.5, w:20, h:44.5},
-  pe:   {x:32, y:9.5, w:62, h:44.5, cols:12, rows:9},
-  routers: [16, 40, 63, 86], ry: 66,
-};
-const REGION = {
-  compute: [{x:29.5, y:7, w:67, h:49.5}],
-  memory:  [{x:3.5, y:7, w:25, h:49.5}],
-  network: [{x:3.5, y:58.5, w:93, h:15}],
-};
-REGION.integrated = [...REGION.compute, ...REGION.memory, ...REGION.network];
-const TRACKS = [
-  {id:'compute', name:'Compute', what:'the arithmetic array and its control', tasks:['CGSA','Cnvlutin','Envision','Gemmini','MPRA']},
-  {id:'memory', name:'Memory', what:'the storage hierarchy and operand delivery', tasks:['Cambricon-X','EIE','LLM decoder','NullHop','Precision2D','ShiDianNao','TPU']},
-  {id:'network', name:'Network', what:'the links among PEs, buffers, and the external interface', tasks:['DaDianNao','Eyeriss','Eyeriss v2','SCNN','STM DCNN SoC']},
-  {id:'integrated', name:'Integrated', what:'all three at once', tasks:['DNPU','MPNA']},
-];
-
-/* ---------- mini floorplans for the track cards ---------- */
-function mini(track){
-  const on = id => track === 'integrated' || track === id;
-  const A = '#2b4fd6', A2 = '#a9bbf7', G = '#e1e6ed', G2 = '#cfd5de';
-  let s = `<svg viewBox="-4 -2 108 84" role="img" aria-label="${track} track editable region">`;
-  s += `<rect x="0" y="0" width="100" height="78" rx="6" fill="#ffffff" stroke="${G2}" stroke-width=".8"/>`;
-  const S = FP.sram, bh = (S.h - 3 * 2) / 4;
-  for (let b = 0; b < 4; b++) {
-    const y = S.y + b * (bh + 2);
-    s += `<rect x="${S.x}" y="${y}" width="${S.w}" height="${bh}" rx="1.6" fill="${on('memory') ? A2 : G}"/>`;
-    for (let r = 1; r < 4; r++) s += `<line x1="${S.x + 2}" x2="${S.x + S.w - 2}" y1="${y + r * bh / 4}" y2="${y + r * bh / 4}" stroke="${on('memory') ? A : '#cdd3dc'}" stroke-width=".5" opacity=".7"/>`;
-  }
-  const P = FP.pe, cols = 8, rows = 6, cw = P.w / cols, ch = P.h / rows;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    s += `<rect x="${(P.x + c * cw + .8).toFixed(2)}" y="${(P.y + r * ch + .8).toFixed(2)}" width="${(cw - 1.6).toFixed(2)}" height="${(ch - 1.6).toFixed(2)}" rx="1.2" fill="${on('compute') ? ((r + c) % 3 ? A2 : A) : G}"/>`;
-  const nc = on('network') ? A : G2;
-  s += `<line x1="${FP.routers[0]}" x2="${FP.routers[3]}" y1="${FP.ry}" y2="${FP.ry}" stroke="${nc}" stroke-width="1.4"/>`;
-  FP.routers.forEach(x => {
-    s += `<line x1="${x}" x2="${x}" y1="${S.y + S.h}" y2="${FP.ry}" stroke="${nc}" stroke-width="1.4"/>`;
-    s += `<rect x="${x - 3}" y="${FP.ry - 3}" width="6" height="6" rx="1.4" fill="${on('network') ? A : '#ffffff'}" stroke="${nc}" stroke-width="1"/>`;
-  });
-  return s + '</svg>';
-}
-const tracksEl = document.getElementById('tracks');
-TRACKS.forEach(t => {
-  const c = el('article', 'card trk');
-  c.innerHTML = `${mini(t.id)}<div class="row"><h3>${t.name} track</h3><span class="cnt">${t.tasks.length} tasks</span></div><div class="what">Opens ${t.what}.</div><p>${t.tasks.join(', ')}</p>`;
-  tracksEl.appendChild(c);
-});
-
-/* ---------- Precision2D walkthrough ---------- */
-(function(){
-  const steps = [['Original', 100, ''], ['Opening', 24.5, '−75.5%'], ['Round 1', 21.2, '−13.5%'], ['Round 2', 18.7, '−11.7%'], ['Closing', 16.9, '−9.9%']];
-  const w = document.getElementById('walk'), x = document.getElementById('walk-x');
-  steps.forEach(([n, v, d], i) => {
-    const c = el('div', 'col');
-    c.innerHTML = `<div class="val">${i ? v.toFixed(1) : '100'}</div><div class="bar" style="height:${v * 0.82}%"></div>`;
-    w.appendChild(c);
-    x.appendChild(el('div', '', `${n}${d ? `<small>${d}</small>` : '<small style="color:var(--ink3)">baseline</small>'}`));
-  });
-})();
-
-/* ---------- results ---------- */
-const ORDER = [
-  ['Compute',['CGSA','Cnvlutin','Envision','Gemmini','MPRA']],
-  ['Memory',['Cambricon-X','EIE','LLM decoder','NullHop','Precision2D','ShiDianNao','TPU']],
-  ['Network',['DaDianNao','Eyeriss','Eyeriss v2','SCNN','STM DCNN SoC']],
-  ['Integrated',['DNPU','MPNA']],
-];
-const MAIN = {
-  'CGSA':       {aoG:62.6, cx:39.5, oe:19.0, aoC:78.5, cc:61.8},
-  'Cnvlutin':   {aoG:85.7, cx:90.3, oe:null, aoC:89.1, cc:84.7},
-  'Envision':   {aoG:67.0, cx:60.3, oe:52.5, aoC:83.9, cc:71.2},
-  'Gemmini':    {aoG:7.4,  cx:1.0,  oe:4.0,  aoC:30.4, cc:23.6},
-  'MPRA':       {aoG:52.6, cx:30.2, oe:29.0, aoC:75.6, cc:70.2},
-  'Cambricon-X':{aoG:91.0, cx:84.1, oe:77.0, aoC:95.8, cc:95.9},
-  'EIE':        {aoG:51.5, cx:46.2, oe:20.0, aoC:14.0, cc:50.0},
-  'LLM decoder':{aoG:4.2,  cx:1.2,  oe:null, aoC:9.4,  cc:7.8},
-  'NullHop':    {aoG:71.2, cx:58.2, oe:44.7, aoC:73.7, cc:77.9},
-  'Precision2D':{aoG:67.4, cx:52.4, oe:null, aoC:82.7, cc:79.4},
-  'ShiDianNao': {aoG:37.2, cx:36.9, oe:26.0, aoC:62.8, cc:56.4},
-  'TPU':        {aoG:83.2, cx:59.8, oe:69.3, aoC:68.0, cc:47.3},
-  'DaDianNao':  {aoG:28.6, cx:55.4, oe:null, aoC:71.4, cc:37.6},
-  'Eyeriss':    {aoG:46.5, cx:41.6, oe:null, aoC:73.5, cc:72.7},
-  'Eyeriss v2': {aoG:60.9, cx:61.2, oe:63.9, aoC:83.9, cc:83.0},
-  'SCNN':       {aoG:71.0, cx:null, oe:13.3, aoC:89.5, cc:89.5},
-  'STM DCNN SoC':{aoG:29.9,cx:29.9, oe:27.5, aoC:34.4, cc:56.7},
-  'DNPU':       {aoG:66.1, cx:41.9, oe:42.9, aoC:79.8, cc:77.0},
-  'MPNA':       {aoG:43.9, cx:35.8, oe:12.4, aoC:48.7, cc:38.0},
-};
-const AGENTS = {
-  gpt:[{k:'aoG',name:'ArchOrchestra',color:'#2b4fd6',score:60.8,us:true},{k:'cx',name:'Codex',color:'#ef8a2b',score:50.1},{k:'oe',name:'OpenEvolve',color:'#9aa3b2',score:31.8}],
-  claude:[{k:'aoC',name:'ArchOrchestra',color:'#2b4fd6',score:73.7,us:true},{k:'cc',name:'Claude Code',color:'#ef8a2b',score:69.7}],
-};
-let model = 'gpt';
-const plot = document.getElementById('plot'), scores = document.getElementById('scores'), legend = document.getElementById('legend');
-function render(){
-  const ags = AGENTS[model];
-  scores.innerHTML = ''; legend.innerHTML = '';
-  ags.forEach(a => {
-    const s = el('div', 'card score' + (a.us ? ' us' : ''));
-    s.innerHTML = `<span class="who"><i style="background:${a.color}"></i>${a.name}</span><span class="val">${a.score.toFixed(1)}%</span><span class="sub">ADP score over 19 tasks</span>`;
-    scores.appendChild(s);
-    legend.appendChild(el('span', '', `<i style="background:${a.color}"></i>${a.name}`));
-  });
-  legend.appendChild(el('span', '', '<b style="font-weight:600;color:var(--ink3)">×</b>no valid design'));
-  if (ags.length < 3) scores.appendChild(el('div', 'card score empty'));
-  plot.innerHTML = '';
-  plot.appendChild(el('div', 'axis', `<span class="lab">ADP gain</span><div class="ticks">${[0,25,50,75,100].map(v => `<span style="left:${v}%"${v % 50 ? ' class="mid"' : ''}>${v}%</span>`).join('')}</div><span class="lab" style="text-align:right;color:var(--accent)">Ours</span>`));
-  ORDER.forEach(([tr, names]) => {
-    plot.appendChild(el('div', 'ghead', `<span class="k">${tr}</span><span></span><span></span>`));
-    names.forEach(n => {
-      const m = MAIN[n], vals = ags.map(a => m[a.k]);
-      const r = el('div', 'prow');
-      r.title = n + '\n' + ags.map((a, i) => `${a.name}: ${vals[i] == null ? 'no valid design' : vals[i].toFixed(1) + '%'}`).join('\n');
-      const lane = el('div', 'lanebg');
-      const ok = vals.filter(v => v != null);
-      if (ok.length > 1) { const lo = Math.min(...ok), hi = Math.max(...ok), sp = el('div', 'span'); sp.style.cssText = `left:${lo}%;width:${hi - lo}%`; lane.appendChild(sp); }
-      for (let i = ags.length - 1; i >= 0; i--) {
-        const a = ags[i], v = vals[i];
-        if (v == null) { const x = el('span', 'xm', '×'); x.style.cssText = `left:${1.2 + i * 2.4}%;color:${a.color}`; lane.appendChild(x); }
-        else { const d = el('span', 'dot' + (a.us ? ' us' : '')); d.style.cssText = `left:${v}%;background:${a.color}`; lane.appendChild(d); }
-      }
-      r.appendChild(el('span', 'nm', n));
-      r.appendChild(lane);
-      r.appendChild(el('span', 'us' + (vals[0] == null ? ' x' : ''), vals[0] == null ? '×' : vals[0].toFixed(1)));
-      plot.appendChild(r);
-    });
-  });
-}
-[['m-gpt','gpt'],['m-claude','claude']].forEach(([id, v], _, all) => document.getElementById(id).onclick = () => {
-  all.forEach(([j]) => document.getElementById(j).setAttribute('aria-pressed', j === id)); model = v; render();
-});
-render();
-
-/* ---------- RAI chain ---------- */
-(function(){
-  const rows = [
-    ['DE loop without track specialist', 'ablation', 46.2, '#d5dae2'],
-    ['DE loop', 'starting flow', 51.3, '#9aa3b2'],
-    ['+ Closing refinement', 'update 1, kept', 56.7, '#9fb3f6'],
-    ['+ Opening refinement', 'update 2, kept', 66.2, '#2b4fd6'],
-  ];
-  const c = document.getElementById('chain');
-  rows.forEach(([n, s, v, col]) => {
-    const r = el('div', 'ver');
-    r.innerHTML = `<div class="top"><span><b>${n}</b><em>${s}</em></span><span class="v">${v.toFixed(1)}%</span></div><div class="tr"><i style="width:${v / 70 * 100}%;background:${col}"></i></div>`;
-    c.appendChild(r);
-  });
-})();
-
-/* ---------- copy bibtex, disabled links ---------- */
-document.getElementById('copy').onclick = async e => {
-  const b = e.currentTarget, txt = document.getElementById('bibtex').textContent;
-  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
-  catch (err) { const r = document.createRange(); r.selectNodeContents(document.getElementById('bibtex')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
-  setTimeout(() => b.textContent = 'Copy', 1600);
-};
-document.querySelectorAll('[aria-disabled="true"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
-
-/* ---------- hero floorplan ---------- */
-(function(){
-  const cv = document.getElementById('die'), ctx = cv.getContext('2d');
-  const label = document.getElementById('die-t'), dotsEl = document.getElementById('die-dots');
-  const C = {die:'#f3f6fa', line:'#cfd6df', off:'#dfe4ec', sram:'#e9edf3', acc:'#2b4fd6', acc2:'#7d97f3', warm:'#ef8a2b', ink3:'#868f9d'};
-  let W, H, s, ox, oy, t = 0, last = 0, running = true, ti = 0, tStart = 0, fade = 1, manual = false;
-  const P = FP.pe, heat = new Float32Array(P.cols * P.rows), packets = [];
-  TRACKS.forEach((tr, i) => {
-    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', tr.name + ' track');
-    b.onclick = () => { manual = true; setTrack(i); };
-    dotsEl.appendChild(b);
-  });
-  function setTrack(i){
-    ti = i; tStart = performance.now(); fade = 0;
-    const tr = TRACKS[i];
-    label.innerHTML = `<b>${tr.name} track</b> · agents may rewrite ${tr.what}`;
-    dotsEl.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-    if (reduce) { fade = 1; draw(); }
-  }
-  function size(){
-    const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
-    W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    s = Math.min((W - 40) / 104, (H - 36) / 84); ox = (W - 100 * s) / 2; oy = (H - 78 * s) / 2 + 4;
-  }
-  const X = v => ox + v * s, Y = v => oy + v * s;
-  function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X(x), Y(y), w * s, h * s, r) : ctx.rect(X(x), Y(y), w * s, h * s); }
-  function spawn(){
-    const R = FP.routers, a = Math.floor(Math.random() * 4), b = Math.floor(Math.random() * 4);
-    const path = [[R[a], 54], [R[a], FP.ry]];
-    if (b !== a) path.push([R[b], FP.ry]);
-    path.push([R[b], 54]);
-    if (Math.random() < .5) path.reverse();
-    packets.push({path, d: 0, warm: a === 0 || b === 0});
-  }
-  function along(path, d){
-    let rem = d;
-    for (let i = 1; i < path.length; i++) {
-      const [x0, y0] = path[i - 1], [x1, y1] = path[i], L = Math.hypot(x1 - x0, y1 - y0);
-      if (rem <= L) return [x0 + (x1 - x0) * rem / L, y0 + (y1 - y0) * rem / L, false];
-      rem -= L;
-    }
-    const e = path[path.length - 1]; return [e[0], e[1], true];
-  }
-  function step(){
-    t++;
-    for (let i = 0; i < heat.length; i++) heat[i] *= .74;
-    const per = P.cols + P.rows + 4;
-    [t % per, (t + (per >> 1)) % per].forEach((k, j) => {
-      for (let r = 0; r < P.rows; r++) { const c = k - r; if (c >= 0 && c < P.cols) heat[r * P.cols + c] = Math.max(heat[r * P.cols + c], j ? .55 : 1); }
-    });
-    if (t % 4 === 0 && packets.length < 9) spawn();
-    for (let i = packets.length - 1; i >= 0; i--) { packets[i].d += 2.2; if (along(packets[i].path, packets[i].d)[2]) packets.splice(i, 1); }
-  }
-  function draw(){
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = C.line;
-    for (let x = 4; x <= 96; x += 4) { ctx.fillRect(X(x) - s * .6, Y(-1.6), s * 1.2, s * 1.6); ctx.fillRect(X(x) - s * .6, Y(78), s * 1.2, s * 1.6); }
-    for (let y = 6; y <= 72; y += 4) { ctx.fillRect(X(-1.6), Y(y) - s * .6, s * 1.6, s * 1.2); ctx.fillRect(X(100), Y(y) - s * .6, s * 1.6, s * 1.2); }
-    rr(0, 0, 100, 78, 14); ctx.fillStyle = C.die; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
-    // network
-    ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.5, s * .5);
-    ctx.beginPath(); ctx.moveTo(X(FP.routers[0]), Y(FP.ry)); ctx.lineTo(X(FP.routers[3]), Y(FP.ry));
-    FP.routers.forEach(x => { ctx.moveTo(X(x), Y(54)); ctx.lineTo(X(x), Y(FP.ry)); }); ctx.stroke();
-    packets.forEach(p => { const [x, y] = along(p.path, p.d); ctx.fillStyle = p.warm ? C.warm : C.acc; ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(2.4, s * .95), 0, 7); ctx.fill(); });
-    FP.routers.forEach(x => { rr(x - 3.2, FP.ry - 3.2, 6.4, 6.4, 4); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = C.ink3; ctx.lineWidth = 1; ctx.stroke(); });
-    // sram banks
-    const S = FP.sram, bh = (S.h - 3 * 2) / 4, rowOn = Math.floor(t / 3) % 16;
-    for (let b = 0; b < 4; b++) {
-      const y = S.y + b * (bh + 2);
-      rr(S.x, y, S.w, bh, 5); ctx.fillStyle = C.sram; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
-      for (let r = 0; r < 4; r++) {
-        const yy = y + 1.2 + r * (bh - 2.4) / 4, on = (b * 4 + r) === rowOn;
-        rr(S.x + 1.6, yy + .3, S.w - 3.2, (bh - 2.4) / 4 - .6, 2);
-        ctx.fillStyle = on ? C.warm : C.off; ctx.fill();
-      }
-    }
-    // pe array
-    const cw = P.w / P.cols, ch = P.h / P.rows, g = .7;
-    for (let r = 0; r < P.rows; r++) for (let c = 0; c < P.cols; c++) {
-      const hv = heat[r * P.cols + c];
-      rr(P.x + c * cw + g / 2, P.y + r * ch + g / 2, cw - g, ch - g, 3); ctx.fillStyle = C.off; ctx.fill();
-      if (hv > .03) { ctx.globalAlpha = Math.min(1, hv); ctx.fillStyle = hv > .7 ? C.acc : C.acc2; ctx.fill(); ctx.globalAlpha = 1; }
-    }
-    // block labels
-    ctx.font = `500 ${Math.max(9, s * 2)}px "Geist Mono", ui-monospace, monospace`; ctx.fillStyle = C.ink3; ctx.textBaseline = 'alphabetic';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-    ctx.fillText('SRAM', X(S.x), Y(4.6)); ctx.fillText('PE ARRAY', X(P.x), Y(4.6)); ctx.fillText('NETWORK', X(6), Y(76));
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    // editable region
-    ctx.globalAlpha = Math.min(1, fade);
-    REGION[TRACKS[ti].id].forEach((R, i) => {
-      rr(R.x, R.y, R.w, R.h, 9); ctx.fillStyle = 'rgba(43,79,214,.06)'; ctx.fill();
-      ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * .6; ctx.strokeStyle = C.acc; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
-      if (i === 0) {
-        ctx.font = `500 ${Math.max(10, s * 2.2)}px "Geist Mono", ui-monospace, monospace`;
-        const tag = 'EDITABLE', tw = ctx.measureText(tag).width + 16, th = Math.max(18, s * 4.4);
-        const tx = X(R.x + R.w) - tw - 12, ty = Y(R.y) - th / 2;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tx, ty, tw, th, th / 2) : ctx.rect(tx, ty, tw, th); ctx.fillStyle = C.acc; ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.fillText(tag, tx + 8, ty + th / 2 + .5);
-      }
-    });
-    ctx.globalAlpha = 1;
-  }
-  function loop(ts){
-    if (running) {
-      const now = performance.now();
-      fade = Math.max(0, Math.min(1, (now - tStart) / 450));
-      if (!manual && now - tStart > 3600) setTrack((ti + 1) % TRACKS.length);
-      if (ts - last > 60) { last = ts; step(); }
-      draw();
-    }
-    requestAnimationFrame(loop);
-  }
-  size(); setTrack(0);
-  for (let i = 0; i < 14; i++) step();
-  fade = 1; draw();
-  if (!reduce) {
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => running = es[0].isIntersecting).observe(cv);
-    tStart = performance.now(); requestAnimationFrame(loop);
-  }
-  addEventListener('resize', () => { size(); draw(); });
-  if (document.fonts) document.fonts.ready.then(draw);
-})();
-</script>
-
+<footer><div class="wrap"><span>ArchOrchestra</span><a href="https://github.com/jiayi-19/ArchOrchestra" target="_blank" rel="noopener">GitHub</a><a href="#top">Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a></div></footer>
 </body></html>
