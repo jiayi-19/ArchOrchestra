@@ -36,13 +36,26 @@ function updateNav() {
 addEventListener('scroll',updateNav,{passive:true});
 addEventListener('resize',updateNav);
 
-function scan(on) {
-  $('.chart').classList.toggle('sweeping',on);
-  $('#scan').setAttribute('aria-label',on ? 'Pause decoder animation':'Play decoder animation');
-  $('#scan').innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L20 12 6 21Z"/></svg>';
+function motion(on) {
+  if (on) root.classList.add('animated');
+  root.classList.toggle('moving', on);
+  const b = $('#motion');
+  b.title = on ? 'Pause diagram animation' : 'Play diagram animation';
+  b.setAttribute('aria-label',b.title);
+  b.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L20 12 6 21Z"/></svg>';
 }
-scan(!reduce.matches);
-$('#scan').onclick = () => scan(!$('.chart').classList.contains('sweeping'));
+motion(!reduce.matches);
+$('#motion').onclick = () => motion(!root.classList.contains('moving'));
+
+const illustrations = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('appeared');
+      illustrations.unobserve(entry.target);
+    }
+  }
+}, {threshold:0.46});
+all('.evidence').forEach(e => illustrations.observe(e));
 
 const trace = [
   {bytes:['P₁','P₂','W'], end:[19,35,36], note:'The original decoder reads one byte per cycle. It issues the multiply-accumulate (MAC) in cycle 3.'},
@@ -89,11 +102,19 @@ function setPlaying(on) {
   if(on && progress>=10000) viewSlide(0);
   playing=on; last=0;
   $('#play').innerHTML=on?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L20 12 6 21Z"/></svg>';
-  $('#play').setAttribute('aria-label',on?'Pause overview':'Play overview');
+  $('#play').setAttribute('aria-label',on?'Pause examples':'Play examples');
   $('.deck').classList.toggle('playing',on);
   if(on)raf=requestAnimationFrame(tick);
 }
-$('#play').onclick = () => setPlaying(!playing);
+$('#play').onclick = () => {
+  if (!playing) {
+    const deck = $('.deck');
+    const rect = deck.getBoundingClientRect();
+    if (rect.top < 60 || rect.bottom > innerHeight)
+      deck.scrollIntoView({block:'start', behavior:reduce.matches?'instant':'smooth'});
+  }
+  setPlaying(!playing);
+};
 function choose(i) {setPlaying(false);viewSlide(i);}
 chapters.forEach((btn,i)=>{
   btn.onclick=()=>choose(i);
@@ -114,9 +135,8 @@ function focusFilm(e){
 }
 all('[data-chapter]').forEach(a=>a.onclick=e=>{choose(Number(a.dataset.chapter));focusFilm(e)});
 all('[data-step]').forEach((b,i)=>b.onclick=()=>{setPlaying(false);decoder(i)});
-$('.actions a[href="#film"]').onclick=e=>{viewSlide(0);focusFilm(e);setPlaying(!reduce.matches);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlaying(false)});
-reduce.addEventListener('change',()=>{if(reduce.matches){scan(false);setPlaying(false)}});
+reduce.addEventListener('change',()=>{if(reduce.matches){motion(false);setPlaying(false)}});
 new IntersectionObserver(es=>{
   if(es[0].isIntersecting) return;
   if(playing && es[0].boundingClientRect.bottom<=65)setPlaying(false);
