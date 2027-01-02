@@ -563,19 +563,17 @@ function updateModel(id){
  updateTable();
 }
 function insight(){
- const comparison=models[model];
- if(metric==='share'&&track==='All'){
-  return '<b>Structural changes.</b> Across all 19 tasks, structural changes accounted for '+data.share[comparison.ids[0]]+'% of ArchOrchestra’s total logarithmic ADP gain on the target workloads, compared with '+data.share[comparison.ids[1]]+'% for '+names[comparison.ids[1]]+'.';
+ if (metric==='share') {
+  return '<b>Gain attribution.</b> Structural share tells us how much of a design’s gain came from architectural changes. The ADP score tells us how much the design improved overall.';
  }
- if(track==='All')return comparison.note;
- if(track==='Network'&&model==='claude')return '<b>Eyeriss v2.</b> ArchOrchestra and Claude Code scored 83.9% and 83.0%, respectively. Structural changes accounted for 50% of ArchOrchestra’s gain and 99% of Claude Code’s.';
- if(track==='Network')return '<b>SCNN.</b> ArchOrchestra scored 71.0% even though structural changes had a negative contribution. Codex did not produce a valid design.';
- if(track==='Compute'&&model==='claude')return comparison.note;
- if(track==='Compute')return '<b>Cnvlutin.</b> ArchOrchestra scored 85.7% and Codex scored 90.3%. Structural changes accounted for less than 1% of ArchOrchestra’s gain and 0% of Codex’s.';
- if(track==='Memory'&&model==='gpt')return comparison.note;
- if(track==='Memory')return '<b>Cambricon-X.</b> The two designs achieved nearly identical scores. Structural changes accounted for 86% of ArchOrchestra’s gain and 87% of Claude Code’s.';
- if(model==='gpt')return '<b>DNPU.</b> ArchOrchestra scored 66.1%, compared with 41.9% for Codex. Structural changes accounted for 9% of ArchOrchestra’s gain on the target workload.';
- return '<b>MPNA.</b> ArchOrchestra scored 48.7% compared with 38.0% for Claude Code. Structural changes accounted for 4% and 51% of their respective gains.';
+ const comparison = models[model];
+ if (track==='All') return comparison.note;
+ const [ours,baseline] = comparison.ids;
+ const rows = data.rows.filter(r=>r.track===track);
+ const wins = rows.filter(r=>r.score[ours] > (r.score[baseline] ?? 0)).length;
+ const ties = rows.filter(r=>r.score[ours] === r.score[baseline]).length;
+ return '<b>'+track+' track.</b> ArchOrchestra scores higher than '+names[baseline]+' on '+wins+' of '+rows.length+' tasks.'+
+   (ties ? ' The two agents tie on '+ties+(ties===1?' task.':' tasks.') : '');
 }
 function updateTable(){
  $('#note').innerHTML=insight();
@@ -583,7 +581,7 @@ function updateTable(){
  const filtered=data.rows.filter(r=>track==='All'||r.track===track);
  const view=expanded?filtered:filtered.slice(0,6);
  active('track',track);
- $('#metric-hint').textContent=metric==='score'?'Select a task to see its workload and editable region.':'Share of the target workload’s logarithmic gain due to structural changes. Negative values mean these changes increased ADP.';
+ $('#metric-hint').textContent=metric==='score'?'Select a task to see its workload and editable region.':'Share of the target workload’s logarithmic ADP gain from structural changes. Negative values indicate an increase in ADP.';
  $('#labels').innerHTML='<tr><th scope="col">Accelerator</th><th scope="col" class="trackcol">Track</th>'+ids.map((k,i)=>'<th scope="col" class="'+(i===0?'ours':'')+'">'+names[k].replace('ArchOrchestra','Arch<wbr>Orchestra').replace('OpenEvolve','Open<wbr>Evolve')+'</th>').join('')+'</tr>';
  $('#tasks').innerHTML=view.map(r=>{
  const n=data.rows.indexOf(r);
@@ -601,7 +599,12 @@ function updateTable(){
  more.innerHTML=expanded?'Show fewer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg>':'Show all '+filtered.length+' tasks <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
 }
 all('[data-model]').forEach(b=>b.onclick=()=>updateModel(b.dataset.model));
-all('[data-go]').forEach(b=>b.addEventListener('click',()=>updateModel(b.dataset.go)));
+all('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+ track='All';
+ metric='score';
+ $('#metric').value=metric;
+ updateModel(b.dataset.go);
+}));
 all('[data-track]').forEach(b=>b.onclick=()=>{track=b.dataset.track;expanded=true;updateTable()});
 $('#metric').onchange=e=>{metric=e.target.value;updateTable()};
 $('#tasks').onclick=e=>{
